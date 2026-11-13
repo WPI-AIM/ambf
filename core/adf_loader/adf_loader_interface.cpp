@@ -41,6 +41,7 @@
 //==============================================================================
 
 //------------------------------------------------------------------------------
+#include "afLogger.h"
 #include <adf_loader_interface.h>
 #include <version_1_0/adf_loader_1_0.h>
 
@@ -64,8 +65,8 @@ adfVersion ADFLoaderInterface::getFileVersion(string a_filepath)
         return getFileVersion(&node, a_filepath);
     }
     catch(YAML::Exception& e){
-        cerr << e.what() << endl;
-        cerr << "Failed to Load " << a_filepath << endl;
+        AF_ERROR("%s", e.what());
+        AF_ERROR("Failed to Load %s", a_filepath.c_str());
         return adfVersion::INVALID;
     }
 }
@@ -84,7 +85,7 @@ adfVersion ADFLoaderInterface::getFileVersion(YAML::Node *a_node, string a_filep
         return getVersionFromString(versionStr);
     }
     else{
-        cerr << "WARNING! For File \"" << a_filepath  << "\", ADF version not defined thus assuming VERSION_1_0" << endl;
+        AF_WARN("For File \"%s\", ADF version not defined thus assuming VERSION_1_0", a_filepath.c_str());
         return adfVersion::VERSION_1_0;
     }
 }
@@ -119,7 +120,7 @@ bool ADFLoaderInterface::setLoaderVersionForFile(string a_filepath)
     adfVersion version = getFileVersion(a_filepath);
 
     if (version == adfVersion::INVALID){
-        cerr << "ERROR! COULDN'T DETERMINE THE CORRECT ADF LOADER FOR THE FILE \"" << a_filepath << "\"" << endl;
+        AF_ERROR("COULDN'T DETERMINE THE CORRECT ADF LOADER FOR THE FILE \"%s\"", a_filepath.c_str());
         return 0;
     }
     setLoaderVersion(version);
@@ -153,7 +154,7 @@ vector<double> ADFLoaderInterface::getColorRGBA(string a_color_name){
         rgba[3] = m_colorsNode[a_color_name]["a"].as<int>() / 255.0;
     }
     else{
-        cerr << "WARNING! COLOR NOT FOUND, RETURNING DEFAULT COLOR\n";
+        AF_WARN("COLOR NOT FOUND, RETURNING DEFAULT COLOR");
     }
     return rgba;
 }
@@ -169,8 +170,8 @@ bool ADFLoaderInterface::loadObjectAttribs(string a_filepath, string a_objName, 
             return m_loader->loadObjectAttribs(&node, a_objName, a_type, attribs);
         }
         catch(YAML::Exception& e){
-            cerr << e.what() << endl;
-            cerr << "Failed to Load " << a_filepath << endl;
+            AF_ERROR("%s", e.what());
+            AF_ERROR("Failed to Load %s", a_filepath.c_str());
             return false;
         }
     }

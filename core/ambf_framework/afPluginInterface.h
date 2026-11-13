@@ -47,6 +47,7 @@
 #ifndef AF_PLUGIN_INTERFACE_H
 #define AF_PLUGIN_INTERFACE_H
 
+#include "afLogger.h"
 #include <afSystem.h>
 #include <string>
 #include <afPath.h>
@@ -179,22 +180,20 @@ public: static TPtr Create(const std::string &_filename,
         void *dlHandle = dlopen(fullname.c_str(), RTLD_LAZY|RTLD_GLOBAL);
         if (!dlHandle)
         {
-            cerr << "ERROR! FAILED TO LOAD PLUGIN: " << fullname << ": "
-                  << dlerror() << "!\n";
+            AF_ERROR("FAILED TO LOAD PLUGIN: %s: %s!", fullname.c_str(), dlerror());
             return result;
         }
         if (foundUsingPath) {
-          cerr << "INFO! FOUND PLUGIN: " << fullname << " USING USER PATH" << endl;
+          AF_INFO("FOUND PLUGIN: %s USING USER PATH", fullname.c_str());
         } else {
-          cerr << "INFO! FOUND PLUGIN: " << filename << " USING LD_LIBRARY_PATH!" << endl;
+          AF_INFO("FOUND PLUGIN: %s USING LD_LIBRARY_PATH!", filename.c_str());
         }
 
         registerFunc.ptr = dlsym(dlHandle, registerName.c_str());
 
         if (!registerFunc.ptr)
         {
-            cerr << "ERROR! FAILED TO RESOLVE " << registerName
-                  << ": " << dlerror() << "!\n";
+            AF_ERROR("FAILED TO RESOLVE %s: %s!", registerName.c_str(), dlerror());
             return result;
         }
 

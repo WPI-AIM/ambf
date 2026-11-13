@@ -34,6 +34,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "ambf_client/Sensor.h"
 namespace ambf_client{
 
@@ -43,7 +44,7 @@ Sensor::Sensor(std::string a_name, std::string a_namespace, int a_freq_min, int 
 
 bool Sensor::is_triggered(int idx) {
     if(idx < 0 || idx >= m_State.triggered.size()) {
-        std::cerr << "Invalid Index" << std::endl;
+        AF_ERROR("Invalid Index");
 
         return false;
     }
@@ -53,7 +54,7 @@ bool Sensor::is_triggered(int idx) {
 
 float Sensor::get_range(int idx) {
     if(idx < 0 || idx >= m_State.range.size()) {
-        std::cerr << "Invalid Index" << std::endl;
+        AF_ERROR("Invalid Index");
 
         return -1;
     }
@@ -63,7 +64,7 @@ float Sensor::get_range(int idx) {
 
 float Sensor::get_measurement(int idx) {
     if(idx < 0 || idx >= m_State.measurement.size()) {
-        std::cerr << "Invalid Index" << std::endl;
+        AF_ERROR("Invalid Index");
 
         return -1;
     }

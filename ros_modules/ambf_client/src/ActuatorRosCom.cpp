@@ -34,6 +34,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "ambf_client/ActuatorRosCom.h"
 
 ActuatorRosCom::ActuatorRosCom(std::string a_name, std::string a_namespace, int a_freq_min, int a_freq_max, double time_out): RosComBase(a_name, a_namespace, a_freq_min, a_freq_max, time_out){
@@ -49,13 +50,13 @@ void ActuatorRosCom::init(){
 
 
     m_thread = boost::thread(boost::bind(&ActuatorRosCom::run_publishers, this));
-    std::cerr << "Thread Joined: " << m_name << std::endl;
+    AF_ERROR("Thread Joined: %s", m_name.c_str());
 }
 
 ActuatorRosCom::~ActuatorRosCom(){
     ros::shutdown();
     usleep(100000);
-    std::cerr << "Thread ShutDown: " << m_State.name.data << std::endl;
+    AF_ERROR("Thread ShutDown: %s", m_State.name.data.c_str());
 }
 
 void ActuatorRosCom::reset_cmd(){

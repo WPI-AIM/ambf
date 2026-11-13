@@ -46,7 +46,17 @@ https://user-images.githubusercontent.com/5005445/199545181-894dc156-6da2-4b63-8
 
 https://user-images.githubusercontent.com/5005445/199545275-104b27ea-be60-4d6a-b8ca-9351deed2df0.mp4
 
+## Logging
 
+The simulator writes logger messages to timestamped files in the `logs`
+directory next to the simulator executable, in addition to the console. If
+file logging cannot be initialized or a write fails, an error is printed and
+the simulator continues with console logging.
+
+Logs omit source locations by default. Compile with the C++ flag
+`-DAF_LOG_INCLUDE_SOURCE=1` to include the file and line number. For example,
+pass `-DCMAKE_CXX_FLAGS=-DAF_LOG_INCLUDE_SOURCE=1` when configuring each CMake
+build that should include them.
 
 ## Citation
 If this work is helpful for your research, please use the following reference for citation:

@@ -45,6 +45,7 @@
 #define AF_MATH_H
 //------------------------------------------------------------------------------
 
+#include "afLogger.h"
 #include <math.h>
 #include <assert.h>
 #include <iostream>
@@ -123,7 +124,7 @@ public:
     }
 
     void print(){
-        cerr << "[ " << m_data[0] << ", " << m_data[1] << ", " << m_data[2] << "]\n" ;
+        AF_INFO("[ %f, %f, %f]", m_data[0], m_data[1], m_data[2]);
     }
 
 private:
@@ -311,7 +312,7 @@ public:
 
     void print(){
         for (int i = 0 ; i < 3 ; i ++){
-            cerr << "[ " << m_data[i][0] << ", " << m_data[i][1] << ", " << m_data[i][2] << "]\n" ;
+            AF_INFO("[ %f, %f, %f]", m_data[i][0], m_data[i][1], m_data[i][2]);
         }
     }
 
@@ -397,9 +398,9 @@ public:
 
     void print(){
         for (int i = 0 ; i < 3 ; i ++){
-            cerr << "[ " << m_R(i, 0) << ", " << m_R(i, 1) << ", " << m_R(i, 2) << ", " << m_P(i) << "]\n" ;
+            AF_INFO("[ %f, %f, %f, %f]", m_R(i, 0), m_R(i, 1), m_R(i, 2), m_P(i));
         }
-        cerr << "[ " << 0.0 << ", " << 0.0 << ", " << 0.0 << ", " << 1.0 << "]\n" ;
+        AF_INFO("[ %f, %f, %f, %f]", 0.0, 0.0, 0.0, 1.0);
     }
 
 private:

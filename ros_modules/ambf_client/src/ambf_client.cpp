@@ -34,6 +34,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "ambf_client/ambf_client.h"
 #include <string>
 
@@ -86,9 +87,7 @@ void Client::createObjsFromRostopics()
 void Client::printSummary() {
     for (itr_ = objects_map_.begin(); itr_ != objects_map_.end(); itr_++) {
         for (ptr_ = itr_->second.begin(); ptr_ != itr_->second.end(); ptr_++) {
-            std::cout << "Message Type: " << itr_->first
-                 << ", Object name: " << ptr_->first
-                 << std::endl;
+            AF_INFO("Message Type: %s, Object name: %s", itr_->first.c_str(), ptr_->first.c_str());
         }
     }
 }
@@ -297,7 +296,7 @@ bool Client::getPublishedTopics(){
     args[0] = ros::this_node::getName();
 
     if (!ros::master::execute("getTopicTypes", args, result, payload, true)){
-        std::cout << "Failed!" << std::endl;
+        AF_INFO("Failed!");
         return false;
     }
 
@@ -354,20 +353,20 @@ T Client::getObject(std::string a_name, TMap* a_map, bool suppress_warning){
         return objHandle;
     }
     else if(matching_obj_count > 1){
-        std::cerr << "WARNING: MULTIPLE OBJECTS WITH SUB-STRING: \"" << a_name << "\" FOUND. PLEASE SPECIFY FURTHER\n";
+        AF_WARN("MULTIPLE OBJECTS WITH SUB-STRING: \"%s\" FOUND. PLEASE SPECIFY FURTHER", a_name.c_str());
         for (int i = 0 ; i < matching_obj_names.size() ; i++){
-            std::cerr << "\t" << i << ") " << matching_obj_names[i] << std::endl;
+            AF_ERROR("\t%d) %s", i, matching_obj_names[i].c_str());
         }
         return NULL;
     }
     else{
         if (!suppress_warning){
-            std::cerr << "WARNING: CAN'T FIND ANY OBJECTS NAMED: \"" << a_name << "\"\n";
+            AF_WARN("CAN'T FIND ANY OBJECTS NAMED: \"%s\"", a_name.c_str());
 
-            std::cerr <<"Existing OBJECTS in Map: " << a_map->size() << std::endl;
+            AF_ERROR("Existing OBJECTS in Map: %zu", a_map->size());
             typename TMap::iterator oIt = a_map->begin();
             for (; oIt != a_map->end() ; ++oIt){
-                std::cerr << oIt->first << std::endl;
+                AF_ERROR("%s", oIt->first.c_str());
             }
         }
         return NULL;

@@ -40,6 +40,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "ambf_server/WorldRosCom.h"
 
 ///
@@ -90,7 +91,7 @@ void WorldRosCom::init(){
        &WorldRosCom::reset_bodies_cb, this);
 
     m_thread = std::thread(std::bind(&WorldRosCom::run_publishers, this));
-    std::cerr << "INFO! Thread Joined: " << m_name << std::endl;
+    AF_INFO("Thread Joined: %s", m_name.c_str());
 }
 
 

@@ -42,6 +42,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "dvrk_arm/Arm.h"
 
 
@@ -66,11 +67,11 @@ int main(int argc, char** argv){
 //    }
     for (int cnt = 0 ; cnt < 5000 ; cnt++) {
         mtm.measured_cf_force(fx, fy, fz);
-        std::cout << '\r' << " Fx: " << fx << std::endl << " Fy: " << fy << std::endl << " Fz: " << fz;
-        std::cout << std::endl << "---------------------------" << std::endl;
+        AF_INFO(" Fx: %f\n Fy: %f\n Fz: %f", fx, fy, fz);
+        AF_INFO("---------------------------");
         usleep(10000);
     }
 
-    std::cout << std::endl;
+    AF_INFO("");
     return 0;
 }

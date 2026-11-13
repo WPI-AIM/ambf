@@ -40,6 +40,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include <afPluginManager.h>
 #include <afFramework.h>
 
@@ -57,7 +58,7 @@ bool afSimulatorPluginManager::loadPlugin(int argc, char **argv, const afWorldPt
             res = add(plugin);
         }
         else{
-            cerr << "ERROR! PLUGIN " << plugin->getFilename() << " FAILED ON INITIALIZATION THEREFORE IGNORING!\n";
+            AF_ERROR("PLUGIN %s FAILED ON INITIALIZATION THEREFORE IGNORING!", plugin->getFilename().c_str());
         }
     }
     return res;
@@ -123,7 +124,7 @@ bool afWorldPluginManager::loadPlugin(afWorldPtr worldPtr, afWorldAttribsPtr att
             res = add(plugin);
         }
         else{
-            cerr << "ERROR! PLUGIN " << plugin->getFilename() << " FAILED ON INITIALIZATION THEREFORE IGNORING!\n";
+            AF_ERROR("PLUGIN %s FAILED ON INITIALIZATION THEREFORE IGNORING!", plugin->getFilename().c_str());
         }
     }
     return res;
@@ -198,7 +199,7 @@ bool afModelPluginManager::loadPlugin(afModelPtr modelPtr, afModelAttribsPtr att
             res = add(plugin);
         }
         else{
-            cerr << "ERROR! PLUGIN " << plugin->getFilename() << " FAILED ON INITIALIZATION THEREFORE IGNORING!\n";
+            AF_ERROR("PLUGIN %s FAILED ON INITIALIZATION THEREFORE IGNORING!", plugin->getFilename().c_str());
         }
     }
     return res;
@@ -258,7 +259,7 @@ bool afBaseObjectPluginManager::loadPlugin(afBaseObjectPtr objPtr, afBaseObjectA
             res = add(plugin);
         }
         else{
-            cerr << "ERROR! PLUGIN " << plugin->getFilename() << " FAILED ON INITIALIZATION THEREFORE IGNORING!\n";
+            AF_ERROR("PLUGIN %s FAILED ON INITIALIZATION THEREFORE IGNORING!", plugin->getFilename().c_str());
         }
     }
     return res;

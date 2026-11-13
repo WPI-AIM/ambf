@@ -44,6 +44,7 @@
 #ifndef AF_UTILS_H
 #define AF_UTILS_H
 
+#include "afLogger.h"
 #include <string>
 #include <iostream>
 #include <sstream>
@@ -116,7 +117,7 @@ public:
     }
 
     static void debugPrint(int line, string filename){
-        cerr << "Line: "<< line << ", File: " << filename << endl;
+        AF_ERROR("Line: %d, File: %s", line, filename.c_str());
     }
 
     template <class T>

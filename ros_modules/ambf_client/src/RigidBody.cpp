@@ -34,6 +34,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "ambf_client/RigidBody.h"
 
 namespace ambf_client{
@@ -136,7 +137,7 @@ void RigidBody::set_pos(double px, double py, double pz) {
     wrench_cmd_set_ = false; // Flag to check if a Wrench command has been set
     pose_cmd_set_ = true;  // Flag to check if a Pose command has been set
     twist_cmd_set_ = false; 
-    std::cout<<"seting pos \n";
+    AF_INFO("seting pos ");
     this->set_pose(pose);
 }
 
@@ -184,7 +185,7 @@ bool RigidBody::is_joint_idx_valid(int joint_idx) {
     // Invalid joint names have index -1
     if(joint_idx > -1 && joint_idx < n_joints) return true;
 
-    std::cerr << "ERROR! Requested Joint Idx of " << std::to_string(joint_idx) << " outside valid range [0 - " << std::to_string(n_joints - 1) << "]" << std::endl;
+    AF_ERROR("Requested Joint Idx of %s outside valid range [0 - %s]", std::to_string(joint_idx).c_str(), (std::to_string(n_joints - 1)).c_str());
 
     return false;
 }
@@ -220,7 +221,7 @@ int RigidBody::get_joint_idx_from_name(std::string joint_name) {
         return joint_idx;
     }
 
-    std::cerr << "ERROR! Requested Joint " << joint_name << " not found in list of joints" << std::endl;
+    AF_ERROR("Requested Joint %s not found in list of joints", joint_name.c_str());
     return -1;
 }
 
@@ -237,7 +238,7 @@ float RigidBody::get_joint_pos(int joint_idx){
     if(is_joint_idx_valid(joint_idx))
         return m_State.joint_positions[joint_idx];
 
-    std::cerr << "Invalid joint credentials" << std::endl;
+    AF_ERROR("Invalid joint credentials");
     return FLT_MIN;
 }
 
@@ -255,7 +256,7 @@ float RigidBody::get_joint_vel(int joint_idx){
     if(is_joint_idx_valid(joint_idx))
         return m_State.joint_velocities[joint_idx];
 
-    std::cerr << "Invalid joint credentials" << std::endl;
+    AF_ERROR("Invalid joint credentials");
     return FLT_MIN;
 }
 
@@ -273,7 +274,7 @@ float RigidBody::get_joint_effort(int joint_idx){
     if(is_joint_idx_valid(joint_idx))
         return m_State.joint_efforts[joint_idx];
 
-    std::cerr << "Invalid joint credentials" << std::endl;
+    AF_ERROR("Invalid joint credentials");
     return FLT_MIN;
 }
 
@@ -358,7 +359,7 @@ void RigidBody::set_force(double fx, double fy, double fz){
     pose_cmd_set_ = false;  // Flag to check if a Pose command has been set
     twist_cmd_set_ = false; 
     m_Cmd.cartesian_cmd_type = m_Cmd.TYPE_FORCE;
-    std::cout<<"seting force \n";
+    AF_INFO("seting force ");
     this->apply_command();
    
     
@@ -624,7 +625,7 @@ void RigidBody::set_multiple_joint_control(std::map<int, float> &joints_idx_comm
     }
 
     if(min_joint_index < 0 || max_joint_index >= n_jnts ) {
-        std::cerr << "Requested Joint index is out of range with joints" << std::endl;
+        AF_ERROR("Requested Joint index is out of range with joints");
         return;
     }
 
@@ -647,7 +648,7 @@ void RigidBody::set_all_joint_control(std::vector<float> joints_command, int con
     int n_jnts = get_num_joints();
 
     if(joints_command.size() != n_jnts) {
-        std::cerr << "Joints control size doest match the number of joints" << std::endl;
+        AF_ERROR("Joints control size doest match the number of joints");
         return;
     }
 

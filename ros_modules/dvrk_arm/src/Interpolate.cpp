@@ -42,18 +42,27 @@
 //==============================================================================
 
 
+#include "afLogger.h"
 #include <iostream>
+#include <sstream>
 #include <eigen3/Eigen/Dense>
 using namespace Eigen;
 using namespace std;
 
+static string toString(const MatrixXd& a_matrix)
+{
+    ostringstream stream;
+    stream << a_matrix;
+    return stream.str();
+}
+
 int main()
 {
     MatrixXd m = MatrixXd::Random(3,3);
-    cout << "m before was " << endl << MatrixXd::Constant(3,3,1.2) << endl;
+    AF_INFO("m before was\n%s", toString(MatrixXd::Constant(3,3,1.2)).c_str());
     m = (m + MatrixXd::Constant(3,3,1.2)) * 50;
-    cout << "m =" << endl << m.inverse() << endl;
+    AF_INFO("m =\n%s", toString(m.inverse()).c_str());
     VectorXd v(3);
     v << 1, 2, 3;
-    cout << "m * v =" << endl << m * v << endl;
+    AF_INFO("m * v =\n%s", toString(m * v).c_str());
 }

@@ -41,6 +41,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "ambf_comm/ambf_comm.h"
 #include <string>
 
@@ -54,7 +55,7 @@ void ChaiEnv::add_object(std::string name, std::string a_namespace, int a_min_fr
         m_objectMap[name] = boost::shared_ptr<ambf_comm::Object>(new ambf_comm::Object(name, a_namespace, a_min_freq, a_max_freq, time_out));
     }
     else{
-        std::cerr<< "ERROR!, OBJECT: \""<< name << "\" ALREADY EXISTS. IGNORING" << std::endl;
+        AF_ERROR("OBJECT: \"%s\" ALREADY EXISTS. IGNORING", name.c_str());
     }
 }
 
@@ -73,7 +74,7 @@ bool ChaiEnv::object_exists(std::string name){
         return true;
     }
     else{
-        std::cerr<< "ERROR!, OBJECT: \""<< name << "\" DOESN'T EXIST" << std::endl;
+        AF_ERROR("OBJECT: \"%s\" DOESN'T EXIST", name.c_str());
         return false;
     }
 }

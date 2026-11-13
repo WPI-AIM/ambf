@@ -40,6 +40,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "dvrk_arm/Arm.h"
 DVRK_Arm::DVRK_Arm(const std::string &arm_name){
     m_originFramePtr.reset(new Frame);
@@ -486,11 +487,11 @@ void DVRK_Arm::handle_frames(){
         qw = (*m_frameIter)->trans.getRotation().getW();
         if (std::isnan(x) || std::isnan(y) ||  std::isnan(z)){
             (*m_frameIter)->trans.setOrigin(tf::Vector3(0,0,0));
-            std::cerr<< "Origin of frame is NAN, setting origin to (0,0,0)" << std::endl;
+            AF_ERROR("Origin of frame is NAN, setting origin to (0,0,0)");
         }
         if (std::isnan(qx) || std::isnan(qy) ||  std::isnan(qz) || std::isnan(qw)){
             (*m_frameIter)->trans.setRotation(tf::Quaternion().getIdentity());
-            std::cerr<< "Rotation of frame is NAN, setting rotation to (0,0,0)" << std::endl;
+            AF_ERROR("Rotation of frame is NAN, setting rotation to (0,0,0)");
         }
         //Normalize the rotation quaternion;
         (*m_frameIter)->trans.getRotation() = (*m_frameIter)->trans.getRotation().normalized();
@@ -513,7 +514,7 @@ bool DVRK_Arm::close(){
 }
 
 DVRK_Arm::~DVRK_Arm(){
-    std::cerr << "CLOSING DVRK_ARM" << std::endl;
+    AF_ERROR("CLOSING DVRK_ARM");
 }
 
 

@@ -107,6 +107,7 @@ find_package(Eigen3 REQUIRED)
 include_directories(
     include
     ${EIGEN_INCLUDE_DIRS}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../core/ambf_framework
   )
 
 ## System dependencies are found with CMake's conventions

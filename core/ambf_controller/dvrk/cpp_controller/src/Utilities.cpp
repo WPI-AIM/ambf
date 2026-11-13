@@ -1,3 +1,4 @@
+#include "afLogger.h"
 #include "Utilities.h"
 
 Utilities::Utilities() {}
@@ -28,7 +29,7 @@ float Utilities::get_angle(Vector3f vec_a, Vector3f vec_b, Vector3f up_vector) {
 
 float Utilities::get_random_between_range(float low, float high) {
     if(high < low) {
-        std::cout << "Make sure low is equal or less than high" << std::endl;
+        AF_INFO("Make sure low is equal or less than high");
         return  std::numeric_limits<float>::min();
     }
 

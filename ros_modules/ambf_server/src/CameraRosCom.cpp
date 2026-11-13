@@ -41,6 +41,7 @@
 //==============================================================================
 
 
+#include "afLogger.h"
 #include <ambf_server/CameraRosCom.h>
 
 CameraRosCom::CameraRosCom(std::string a_name, std::string a_namespace, int a_freq_min, int a_freq_max, double time_out): RosComBase(a_name, a_namespace, a_freq_min, a_freq_max, time_out){
@@ -64,7 +65,7 @@ void CameraRosCom::init(){
          &CameraRosCom::sub_cb, this);
 
     m_thread = std::thread(std::bind(&CameraRosCom::run_publishers, this));
-    std::cerr << "INFO! Thread Joined: " << m_name << std::endl;
+    AF_INFO("Thread Joined: %s", m_name.c_str());
 }
 
 void CameraRosCom::reset_cmd(){

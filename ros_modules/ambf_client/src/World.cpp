@@ -34,6 +34,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "ambf_client/World.h"
 
 namespace ambf_client{
@@ -79,7 +80,7 @@ PointCloudHandlerPtr WorldParams::get_point_clound_handler(std::string topic_nam
         pchPtr = m_pointCloudHandlerMap[topic_name];
     }
     else{
-        std::cerr << "ERROR: CAN'T FIND ANY PC HANDLER NAMED: " << topic_name << std::endl;
+        AF_ERROR("CAN'T FIND ANY PC HANDLER NAMED: %s", topic_name.c_str());
     }
     return pchPtr;
 }
@@ -226,7 +227,7 @@ void World::increment_sim_step(){
             m_skip_steps_ctr = 0;
         }
         if (m_skip_steps_ctr > m_num_skip_steps){
-            std::cerr << "WARN, Skipped " << m_skip_steps_ctr << " steps, Default skip limit " << m_num_skip_steps << std::endl;
+            AF_WARN("Skipped %d steps, Default skip limit %d", m_skip_steps_ctr, m_num_skip_steps);
         }
     }
     m_State.sim_step++;
@@ -235,12 +236,12 @@ void World::increment_sim_step(){
 extern "C"{
 
 World* create_world(std::string a_name, std::string a_namespace="/ambf_client/", int a_min_freq=50, int a_max_freq=1000, double time_out=10.0){
-    std::cerr << "inside create_world" << std::endl;
+    AF_ERROR("inside create_world");
     return new World(a_name, a_namespace, a_min_freq, a_max_freq, time_out);
 }
 
 void destroy_world(World* obj){
-    std::cerr << "inside destroy_world" << std::endl;
+    AF_ERROR("inside destroy_world");
     delete obj;
 }
 

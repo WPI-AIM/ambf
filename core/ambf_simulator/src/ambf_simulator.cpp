@@ -41,6 +41,8 @@
 //==============================================================================
 
 //---------------------------------------------------------------------------
+#include "afLogger.h"
+#include <sstream>
 #include "chai3d.h"
 #include "ambf.h"
 #include <afConversions.h>
@@ -48,6 +50,8 @@
 
 //---------------------------------------------------------------------------
 #include <GLFW/glfw3.h>
+#include <boost/dll/runtime_symbol_info.hpp>
+#include <boost/filesystem.hpp>
 #include <boost/program_options.hpp>
 #include <mutex>
 #include <signal.h>
@@ -167,6 +171,12 @@ afSimulatorPluginManager g_pluginManager;
 //---------------------------------------------------------------------------
 
 // callback when the window display is resized
+static string describeOptions(const boost::program_options::options_description& a_options){
+    std::ostringstream stream;
+    stream << a_options;
+    return stream.str();
+}
+
 void windowSizeCallback(GLFWwindow* a_window, int a_width, int a_height);
 
 // callback when an error GLFW occurs
@@ -229,6 +239,28 @@ void deleteModelAttribsInternalData(afModelAttributes* modelAttribs);
 ///
 int main(int argc, char* argv[])
 {
+    boost::system::error_code logError;
+    const boost::filesystem::path executable = boost::dll::program_location(logError);
+    if (logError) {
+        AF_ERROR("Unable to determine simulator executable location: %s", logError.message().c_str());
+    }
+    else {
+        const boost::filesystem::path logDirectory = executable.parent_path() / "logs";
+        boost::filesystem::create_directories(logDirectory, logError);
+        if (logError || !boost::filesystem::is_directory(logDirectory, logError)) {
+            AF_ERROR("Unable to create log directory %s: %s", logDirectory.string().c_str(),
+                     logError ? logError.message().c_str() : "not a directory");
+        }
+        else {
+            try {
+                afLogger::startFileLogging(logDirectory.string());
+            }
+            catch (const std::runtime_error& error) {
+                AF_ERROR("Unable to start file logging: %s", error.what());
+            }
+        }
+    }
+
     //-----------------------------------------------------------------------
     // INITIALIZATION
     //-----------------------------------------------------------------------
@@ -262,7 +294,7 @@ int main(int argc, char* argv[])
     p_opt::store(p_opt::command_line_parser(argc, argv).options(cmd_opts).allow_unregistered().run(), var_map);
     p_opt::notify(var_map);
 
-    if(var_map.count("help")){ std::cout<< cmd_opts << std::endl; return 0;}
+    if(var_map.count("help")){ AF_INFO("%s", describeOptions(cmd_opts).c_str()); return 0;}
 
     g_cmdOpts.numDevicesToLoad = var_map["ndevs"].as<int>();
     g_cmdOpts.devicesToLoad = var_map["load_devices"].as<std::string>();
@@ -303,23 +335,23 @@ int main(int argc, char* argv[])
 
     // Process the loadMultiBodies string
 
-    cout << endl;
-    cout << "____________________________________________________________" << endl << endl;
-    cout << "ASYNCHRONOUS MULTI-BODY FRAMEWORK SIMULATOR (AMBF Simulator)" << endl;
-    cout << endl << endl;
-    cout << "\t\t(http://practicepoint.wpi.edu)" << endl;
-    cout << "\t\t  (Copyright 2019-2021)" << endl;
-    cout << "____________________________________________________________" << endl << endl;
-    cout << "STARTUP COMMAND LINE OPTIONS: " << endl << endl;
-    cout << cmd_opts << std::endl << std::endl;
-    cout << "------------------------------------------------------------" << endl << endl << endl;
-    cout << endl;
+    AF_INFO("");
+    AF_INFO("____________________________________________________________");
+    AF_INFO("ASYNCHRONOUS MULTI-BODY FRAMEWORK SIMULATOR (AMBF Simulator)");
+    AF_INFO("");
+    AF_INFO("\t\t(http://practicepoint.wpi.edu)");
+    AF_INFO("\t\t  (Copyright 2019-2021)");
+    AF_INFO("____________________________________________________________");
+    AF_INFO("STARTUP COMMAND LINE OPTIONS: ");
+    AF_INFO("%s", describeOptions(cmd_opts).c_str());
+    AF_INFO("------------------------------------------------------------");
+    AF_INFO("");
 
     if(g_cmdOpts.useFixedPhxTimeStep == true){
-        std::cerr << "INFO! USING SIMULATION SPEED FACTOR OF: " << g_cmdOpts.simulation_speed << std::endl;
+        AF_INFO("USING SIMULATION SPEED FACTOR OF: %f", g_cmdOpts.simulation_speed);
     }
     else if (g_cmdOpts.simulation_speed != 1.0){
-        std::cerr << "WARNING! SIMULATION SPEED FACTOR OTHER THAN (1.0) IS ONLY CONSIDERED FOR NON REAL-TIME SIMULATION\n";
+        AF_WARN("SIMULATION SPEED FACTOR OTHER THAN (1.0) IS ONLY CONSIDERED FOR NON REAL-TIME SIMULATION");
     }
 
     //-----------------------------------------------------------------------
@@ -331,7 +363,7 @@ int main(int argc, char* argv[])
         // initialize GLFW library
         if (!glfwInit())
         {
-            cout << "ERROR! FAILED TO INITIALIZE GLFW LIBRARY" << endl;
+            AF_ERROR("FAILED TO INITIALIZE GLFW LIBRARY");
             cSleepMs(1000);
             return 1;
         }
@@ -354,7 +386,7 @@ int main(int argc, char* argv[])
         }
     }
 
-    cerr << "GLFW VERSION: " << glfwGetVersionString() << endl;
+    AF_INFO("GLFW VERSION: %s", glfwGetVersionString());
 
 
     //-----------------------------------------------------------------------
@@ -441,7 +473,7 @@ int main(int argc, char* argv[])
         for (uint idx = 0 ; idx < mbIndexes.size() ; idx++){
             uint fileIdx = std::stoi(mbIndexes[idx]);
             if (fileIdx >= launchAttribs.m_modelFilepaths.size()){
-                cerr << "ERROR! -l " << fileIdx << " greater than total number of files " << launchAttribs.m_modelFilepaths.size() << ". Ignoring \n";
+                AF_ERROR("-l %d greater than total number of files %zu. Ignoring ", fileIdx, launchAttribs.m_modelFilepaths.size());
                 continue;
             }
             else{
@@ -548,7 +580,7 @@ int main(int argc, char* argv[])
         }
 
         else{
-            std::cerr << "\nRunning Headless (-g option provided) t = " << g_afWorld->m_wallClock.getCurrentTimeSeconds() << " sec" << std::endl;
+            AF_INFO("\nRunning Headless (-g option provided) t = %f sec", g_afWorld->m_wallClock.getCurrentTimeSeconds());
             sleep(1.0);
         }
         graphicsRate.sleep();
@@ -584,7 +616,7 @@ void updateGraphics()
 
     // check for any OpenGL errors
     GLenum err = glGetError();
-    if (err != GL_NO_ERROR) printf("ERROR!  %s\n", gluErrorString(err));
+    if (err != GL_NO_ERROR) AF_ERROR("%s\n", gluErrorString(err));
     g_pluginManager.graphicsUpdate();
 }
 
@@ -752,7 +784,7 @@ void updateHapticDevice(void* ccuPtr){
     std::vector<afCameraPtr> devCams = ccu.m_cameras;
     cLabel* devFreqLabel = ccu.m_devFreqLabel;
     if (ccu.m_cameras.size() == 0){
-        cerr << "WARNING! DEVICE HAPTIC LOOP \"" << phyDev->m_hInfo.m_modelName << "\" NO WINDOW-CAMERA PAIR SPECIFIED, USING DEFAULT" << endl;
+        AF_WARN("DEVICE HAPTIC LOOP \"%s\" NO WINDOW-CAMERA PAIR SPECIFIED, USING DEFAULT", phyDev->m_hInfo.m_modelName.c_str());
         devCams = g_afWorld->getCameras();
     }
 
@@ -968,7 +1000,7 @@ void updateHapticDevice(void* ccuPtr){
 }
 
 void exitHandler(int s){
-    std::cerr << "\n(CTRL-C) Caught Signal " << s << std::endl;
+    AF_INFO("\n(CTRL-C) Caught Signal %d", s);
     g_afRenderOptions.m_windowClosed = true;
 }
 
@@ -1012,12 +1044,12 @@ void dragDropCallback(GLFWwindow* windowPtr, int count, const char** paths){
         // file
         std::string extension = paths[i];
         unsigned long int findIdx = extension.find_last_of(".");
-        std::cerr << "FIND IDX == " << findIdx << std::endl;
+        AF_INFO("FIND IDX == %zu", findIdx);
         if (findIdx != std::string::npos){
             extension = extension.substr(findIdx);
 
             if (! extension.compare(".yaml") || ! extension.compare(".YAML") || ! extension.compare(".ambf") || ! extension.compare(".AMBF") ){
-                std::cerr << "LOADING DRAG AND DROPPED FILE NAMED: " << paths[i] << std::endl;
+                AF_INFO("LOADING DRAG AND DROPPED FILE NAMED: %s", paths[i]);
                 g_afWorld->pausePhysics(true);
                 afModelAttributes modelAttribs;
                 if (g_adfLoaderPtr->loadModelAttribs(paths[i], &modelAttribs)){
@@ -1031,11 +1063,11 @@ void dragDropCallback(GLFWwindow* windowPtr, int count, const char** paths){
                 }
             }
             else{
-                std::cerr << "INVALID EXTENSION: \"" << paths[i] << "\". ONLY \".AMBF\" OR \".YAML\" SUPPORTED \n";
+                AF_ERROR("INVALID EXTENSION: \"%s\". ONLY \".AMBF\" OR \".YAML\" SUPPORTED ", paths[i]);
             }
         }
         else{
-            std::cerr << "INVALID DRAG AND DROP OF DIRECTORY \"" << paths[i] << "\". PLEASE ONLY D&D FILES \n";
+            AF_ERROR("INVALID DRAG AND DROP OF DIRECTORY \"%s\". PLEASE ONLY D&D FILES ", paths[i]);
         }
     }
     g_afWorld->pausePhysics(false);
@@ -1048,7 +1080,7 @@ void dragDropCallback(GLFWwindow* windowPtr, int count, const char** paths){
 ///
 void errorCallback(int a_error, const char* a_description)
 {
-    cout << "ERROR! " << a_description << endl;
+    AF_ERROR("%s", a_description);
 }
 
 ///
@@ -1077,7 +1109,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
         // MODS IF THE CTRL KEY IS PRESSED
         // option - If CTRL R is pressed, reset the simulation
         if (a_key == GLFW_KEY_R){
-            printf("Setting bodies reset flag\n");
+            AF_INFO("Setting bodies reset flag\n");
             g_bodiesResetFlag = true;
 
             // Reset the clutched position of all Physical devices to their
@@ -1097,7 +1129,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
 
         // option - If CTRL V is pressed, reset the simulation
         else if (a_key == GLFW_KEY_V){
-            printf("Resetting Camera Views\n");
+            AF_INFO("Resetting Camera Views\n");
             g_afWorld->resetCameras();
         }
 
@@ -1106,11 +1138,11 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
         else if (a_key == GLFW_KEY_X){
             g_afWorld->pausePhysics(true);
             if (g_afWorld->m_pickedRigidBody != nullptr){
-                printf("Removing Last Picked Body Named: \"%s\"\n", g_afWorld->m_pickedRigidBody->getName().c_str());
+                AF_INFO("Removing Last Picked Body Named: \"%s\"\n", g_afWorld->m_pickedRigidBody->getName().c_str());
                 g_afWorld->m_pickedRigidBody->remove();
             }
             else{
-                printf("Last Picked Body Not Valid for Removal\n");
+                AF_INFO("Last Picked Body Not Valid for Removal\n");
             }
             g_afWorld->pausePhysics(false);
         }
@@ -1122,7 +1154,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
             // Toggle;
             pause_phx = !pause_phx;
             g_afWorld->pausePhysics(pause_phx);
-            printf("Pausing Physics: %i\n", pause_phx);
+            AF_INFO("Pausing Physics: %i\n", pause_phx);
         }
 
         // option - Step Physics
@@ -1130,7 +1162,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
         {
             if(g_afWorld->isPhysicsPaused()){
                 g_afWorld->stepPhysicsManually(10);
-                printf("Stepping Physics by 10 Step \n");
+                AF_INFO("Stepping Physics by 10 Step \n");
             }
         }
 
@@ -1139,7 +1171,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
         if (a_key == GLFW_KEY_N){
             afRigidBodyVec rbVec = g_afWorld->getRigidBodies();
             g_enableNormalMapping = ! g_enableNormalMapping;
-            printf("Toggling Normal Mapping ON/OFF %d \n", g_enableNormalMapping);
+            AF_INFO("Toggling Normal Mapping ON/OFF %d \n", g_enableNormalMapping);
             for (int i = 0 ; i < rbVec.size() ; i++){
                 rbVec[i]->enableShaderNormalMapping(g_enableNormalMapping);
             }
@@ -1147,7 +1179,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
 
         // option - Toogle visibility of body frames and softbody skeleton
         else if (a_key == GLFW_KEY_V){
-            printf("Toggling Frame Visibility ON/OFF\n");
+            AF_INFO("Toggling Frame Visibility ON/OFF\n");
             if (g_afWorld->m_pickedRigidBody != nullptr){
                 g_afWorld->m_pickedRigidBody->toggleFrameVisibility();
             }
@@ -1158,7 +1190,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
     else if (a_mods == GLFW_MOD_ALT){
         // option - Toogle visibility of body frames and softbody skeleton
         if (a_key == GLFW_KEY_R){
-            printf("Setting world reset flag \n");
+            AF_INFO("Setting world reset flag \n");
             g_resetFlag = true;
         }
     }
@@ -1167,7 +1199,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
         // option - grippers orientation w.r.t contextual camera
         if (a_key == GLFW_KEY_C){
             g_inputDevices->m_use_cam_frame_rot = true;
-            printf("Gripper Rotation w.r.t Camera Frame:\n");
+            AF_INFO("Gripper Rotation w.r.t Camera Frame:\n");
         }
 
         // option - toggle fullscreen
@@ -1181,36 +1213,36 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
         // option - help menu
         else if (a_key == GLFW_KEY_H)
         {
-            cout << "Keyboard Options:" << endl << endl;
-            cout << "[h] - Display help menu" << endl;
-            cout << "[1] - Enable gravity" << endl;
-            cout << "[2] - Disable gravity" << endl << endl;
-            cout << "[3] - decrease linear haptic gain" << endl;
-            cout << "[4] - increase linear haptic gain" << endl;
-            cout << "[5] - decrease angular haptic gain" << endl;
-            cout << "[6] - increase angular haptic gain" << endl << endl;
-            cout << "[7] - decrease linear stiffness" << endl;
-            cout << "[8] - increase linear stiffness" << endl;
-            cout << "[9] - decrease angular stiffness" << endl;
-            cout << "[0] - increase angular stiffness" << endl;
-            cout << "[PgUp] - increase linear damping" << endl;
-            cout << "[PgDown] - decrease linear damping" << endl;
-            cout << "[Home] - increate angular damping" << endl;
-            cout << "[End] - decrease angular damping" << endl << endl;
-            cout << "[v] - toggle frame/skeleton visualization" << endl;
-            cout << "[s] - toggle sensors visibility" << endl;
-            cout << "[w] - use world frame for orientation clutch" << endl;
-            cout << "[c] - use9999 camera frame for orientation clutch" << endl;
-            cout << "[n] - next device mode" << endl << endl;
-            cout << "[i] - toogle inverted y for camera control via mouse" << endl << endl;
-            cout << "[t] - toogle gripper picking constraints" << endl << endl;
-            cout << "[p] - toogle mouse picking constraints" << endl << endl;
-            cout << "[u] - toogle update of labels" << endl << endl;
-            cout << "[CTRL + R] - Reset the Dynamic Bodies" << endl << endl;
-            cout << "[CTRL + X] - Remove Last Picked Body" << endl << endl;
-            cout << "[CTRL + V] - Reset the Camera Views" << endl << endl;
-            cout << "[q] - Exit application\n" << endl;
-            cout << endl << endl;
+            AF_INFO("Keyboard Options:");
+            AF_INFO("[h] - Display help menu");
+            AF_INFO("[1] - Enable gravity");
+            AF_INFO("[2] - Disable gravity");
+            AF_INFO("[3] - decrease linear haptic gain");
+            AF_INFO("[4] - increase linear haptic gain");
+            AF_INFO("[5] - decrease angular haptic gain");
+            AF_INFO("[6] - increase angular haptic gain");
+            AF_INFO("[7] - decrease linear stiffness");
+            AF_INFO("[8] - increase linear stiffness");
+            AF_INFO("[9] - decrease angular stiffness");
+            AF_INFO("[0] - increase angular stiffness");
+            AF_INFO("[PgUp] - increase linear damping");
+            AF_INFO("[PgDown] - decrease linear damping");
+            AF_INFO("[Home] - increate angular damping");
+            AF_INFO("[End] - decrease angular damping");
+            AF_INFO("[v] - toggle frame/skeleton visualization");
+            AF_INFO("[s] - toggle sensors visibility");
+            AF_INFO("[w] - use world frame for orientation clutch");
+            AF_INFO("[c] - use9999 camera frame for orientation clutch");
+            AF_INFO("[n] - next device mode");
+            AF_INFO("[i] - toogle inverted y for camera control via mouse");
+            AF_INFO("[t] - toogle gripper picking constraints");
+            AF_INFO("[p] - toogle mouse picking constraints");
+            AF_INFO("[u] - toogle update of labels");
+            AF_INFO("[CTRL + R] - Reset the Dynamic Bodies");
+            AF_INFO("[CTRL + X] - Remove Last Picked Body");
+            AF_INFO("[CTRL + V] - Reset the Camera Views");
+            AF_INFO("[q] - Exit application");
+            AF_INFO("");
         }
 
         // option - Toggle Inverted Y axis of mouse for camera control
@@ -1227,7 +1259,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
         // option - Change to next device mode
         else if (a_key == GLFW_KEY_N){
             g_inputDevices->nextMode();
-            printf("Changing to next device mode:\n");
+            AF_INFO("Changing to next device mode:\n");
         }
 
         // option - Toogle mouse picking
@@ -1237,7 +1269,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
 
         // option - Toggle Visibility of Actuators
         else if (a_key == GLFW_KEY_A){
-            printf("Toggling visibility of Actuators:\n");
+            AF_INFO("Toggling visibility of Actuators:\n");
             auto aMap = g_afWorld->getActuatorMap();
             afBaseObjectMap::const_iterator aIt;
             for (aIt = aMap->begin() ; aIt != aMap->end(); ++aIt){
@@ -1247,7 +1279,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
 
         // option - Toggle Visibility of Sensors
         else if (a_key == GLFW_KEY_S){
-            printf("Toggling visibility of Sensors:\n");
+            AF_INFO("Toggling visibility of Sensors:\n");
             auto sMap = g_afWorld->getSensorMap();
             afBaseObjectMap::const_iterator sIt;
             for (sIt = sMap->begin() ; sIt != sMap->end(); ++sIt){
@@ -1262,7 +1294,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
 
         // option - Toggle visibility of label updates
         else if (a_key == GLFW_KEY_U){
-            printf("Toggling upadating the labels\n");
+            AF_INFO("Toggling upadating the labels\n");
             g_afRenderOptions.m_updateLabels = !g_afRenderOptions.m_updateLabels;
         }
 
@@ -1282,7 +1314,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
         // option - grippers orientation w.r.t world
         else if (a_key == GLFW_KEY_W){
             g_inputDevices->m_use_cam_frame_rot = false;
-            printf("Gripper Rotation w.r.t World Frame:\n");
+            AF_INFO("Gripper Rotation w.r.t World Frame:\n");
         }
         // option - enable gravity
         else if (a_key == GLFW_KEY_1)
@@ -1290,7 +1322,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
             // enable gravity
             afVector3d g(0.0, 0.0, -9.8);
             g_afWorld->setGravity(g);
-            printf("gravity ON:\n");
+            AF_INFO("gravity ON:\n");
         }
 
         // option - disable gravity
@@ -1299,79 +1331,79 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
             // disable gravity
             afVector3d g(0.0, 0.0, 0.0);
             g_afWorld->setGravity(g);
-            printf("gravity OFF:\n");
+            AF_INFO("gravity OFF:\n");
         }
 
         // option - decrease linear haptic gain
         else if (a_key == GLFW_KEY_3)
         {
-            printf("linear haptic gain:  %f\n", g_inputDevices->increment_K_lh(-0.05));
+            AF_INFO("linear haptic gain:  %f\n", g_inputDevices->increment_K_lh(-0.05));
         }
 
         // option - increase linear haptic gain
         else if (a_key == GLFW_KEY_4)
         {
-            printf("linear haptic gain:  %f\n", g_inputDevices->increment_K_lh(0.05));
+            AF_INFO("linear haptic gain:  %f\n", g_inputDevices->increment_K_lh(0.05));
         }
 
         // option - decrease angular haptic gain
         else if (a_key == GLFW_KEY_5)
         {
-            printf("angular haptic gain:  %f\n", g_inputDevices->increment_K_ah(-0.05));
+            AF_INFO("angular haptic gain:  %f\n", g_inputDevices->increment_K_ah(-0.05));
         }
 
         // option - increase angular haptic gain
         else if (a_key == GLFW_KEY_6)
         {
-            printf("angular haptic gain:  %f\n", g_inputDevices->increment_K_ah(0.05));
+            AF_INFO("angular haptic gain:  %f\n", g_inputDevices->increment_K_ah(0.05));
         }
 
         // option - decrease linear stiffness
         else if (a_key == GLFW_KEY_7)
         {
-            printf("linear stiffness:  %f\n", g_inputDevices->increment_P_lc(-50));
+            AF_INFO("linear stiffness:  %f\n", g_inputDevices->increment_P_lc(-50));
         }
 
         // option - increase linear stiffness
         else if (a_key == GLFW_KEY_8)
         {
-            printf("linear stiffness:  %f\n", g_inputDevices->increment_P_lc(50));
+            AF_INFO("linear stiffness:  %f\n", g_inputDevices->increment_P_lc(50));
         }
 
         // option - decrease angular stiffness
         else if (a_key == GLFW_KEY_9)
         {
-            printf("angular stiffness:  %f\n", g_inputDevices->increment_P_ac(-1));
+            AF_INFO("angular stiffness:  %f\n", g_inputDevices->increment_P_ac(-1));
         }
 
         // option - increase angular stiffness
         else if (a_key == GLFW_KEY_0)
         {
-            printf("angular stiffness:  %f\n", g_inputDevices->increment_P_ac(1));
+            AF_INFO("angular stiffness:  %f\n", g_inputDevices->increment_P_ac(1));
         }
 
         // option - decrease linear damping
         else if (a_key == GLFW_KEY_PAGE_DOWN)
         {
-            printf("linear damping:  %f\n", g_inputDevices->increment_D_lc(-0.1));
+            AF_INFO("linear damping:  %f\n", g_inputDevices->increment_D_lc(-0.1));
         }
 
         // option - increase linear damping
         else if (a_key == GLFW_KEY_PAGE_UP)
         {
-            printf("linear damping:  %f\n", g_inputDevices->increment_D_lc(0.1));
+            AF_INFO("linear damping:  %f\n", g_inputDevices->increment_D_lc(0.1));
         }
 
         // option - decrease angular damping
         else if (a_key == GLFW_KEY_END)
         {
-            printf("angular damping:  %f\n", g_inputDevices->increment_D_ac(-0.1));
+            AF_INFO("angular damping:  %f\n", g_inputDevices->increment_D_ac(-0.1));
         }
 
         // option - increase angular damping
         else if (a_key == GLFW_KEY_HOME)
         {
-            printf("angular damping:  %f\n", g_inputDevices->increment_D_ac(0.1));
+            AF_INFO("angular damping:  %f\n", g_inputDevices->increment_D_ac(0.1));
         }
 
         // option - step physics
@@ -1379,7 +1411,7 @@ void keyCallback(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, 
         {
             if(g_afWorld->isPhysicsPaused()){
                 g_afWorld->stepPhysicsManually(1);
-                printf("Stepping Physics by 1 Step \n");
+                AF_INFO("Stepping Physics by 1 Step \n");
             }
         }
     }

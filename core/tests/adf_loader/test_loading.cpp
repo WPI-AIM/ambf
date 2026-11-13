@@ -1,3 +1,4 @@
+#include "afLogger.h"
 #include <adf_loader_interface.h>
 
 int main(){
@@ -17,7 +18,7 @@ int main(){
 
         loader.loadModelAttribs(launchAttribs.m_modelFilepaths[i].c_str(), &mbAttribs);
 
-        printf("Loaded Multbody File: %i \n", i);
+        AF_INFO("Loaded Multbody File: %i \n", i);
     }
 
     vector<afTeleRoboticUnitAttributes> tuAttribs;
@@ -27,7 +28,7 @@ int main(){
 
     loader.loadTeleRoboticUnitsAttribs(launchAttribs.m_inputDevicesFilepath.c_str(), &tuAttribs, dev_indexes);
 
-    printf("Loaded Launch File \n");
+    AF_INFO("Loaded Launch File \n");
 
     return 0;
 }

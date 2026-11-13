@@ -1,3 +1,4 @@
+#include "afLogger.h"
 #include "ecm_ik_test.h"
 
 ECM::ECM(){}
@@ -73,10 +74,10 @@ void ECM::testIK() {
 
     std::vector<std::string> object_names = client.getRigidBodyNames();
 
-    std::cout << "object_names" <<std::endl;
+    AF_INFO("object_names");
     for(std::string object_name : object_names)
-        std::cout << object_name << ", ";
-    std::cout << std::endl;
+        AF_INFO("%s, ", object_name.c_str());
+    AF_INFO("");
 
     rigidBodyPtr b = client.getRigidBody("ecm/baselink", true);
     rigidBodyPtr target_fk_handler = client.getRigidBody("ecm/target_fk", true);
@@ -134,14 +135,9 @@ void ECM::testIK() {
         b->set_joint_pos<std::string>("pitchendlink-maininsertionlink", computed_q[2]);
         b->set_joint_pos<std::string>(    "maininsertionlink-toollink", computed_q[3]);
 
-        std::cout << "desired: " <<  desired_q[0] << ", " <<  desired_q[1] << ", " <<  desired_q[2] << ", " <<  desired_q[3] << std::endl;
-        std::cout << "cal    : " << computed_q[0] << ", " << computed_q[1] << ", " << computed_q[2] << ", " << computed_q[3] << std::endl;
-        std::cout << "diff   : "
-                  << std::roundf(desired_q[0] - computed_q[0]) << ", "
-                  << std::roundf(desired_q[1] - computed_q[1]) << ", "
-                  << std::roundf(desired_q[2] - computed_q[2]) << ", "
-                  << std::roundf(desired_q[3] - computed_q[3]) << ", "
-                  << std::endl;
+        AF_INFO("desired: %f, %f, %f, %f", desired_q[0], desired_q[1], desired_q[2], desired_q[3]);
+        AF_INFO("cal    : %f, %f, %f, %f", computed_q[0], computed_q[1], computed_q[2], computed_q[3]);
+        AF_INFO("diff   : %f, %f, %f, %f, ", std::roundf(desired_q[0] - computed_q[0]), std::roundf(desired_q[1] - computed_q[1]), std::roundf(desired_q[2] - computed_q[2]), std::roundf(desired_q[3] - computed_q[3]));
 
         usleep(250000);
     }

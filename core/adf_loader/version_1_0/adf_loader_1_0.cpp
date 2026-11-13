@@ -40,6 +40,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "adf_loader_1_0.h"
 #include <algorithm>
 //#include "afUtils.h"
@@ -363,7 +364,7 @@ bool ADFUtils::getWheelAttribsFromNode(YAML::Node *a_node, afWheelAttributes *at
         attribs->m_representationType = afWheelRepresentationType::MESH;
     }
     else{
-        cerr << "ERROR! UNABLE TO FIND \"MESH\" OR \"BODY\" FIELD FOR WHEEL OF VEHICLE. SKIPPING WHEEL!" << endl;
+        AF_ERROR("UNABLE TO FIND \"MESH\" OR \"BODY\" FIELD FOR WHEEL OF VEHICLE. SKIPPING WHEEL!");
         return false;
     }
 
@@ -474,7 +475,7 @@ afJointType ADFUtils::getJointTypeFromString(const string &a_joint_str)
         jointType = afJointType::SIX_DOF_SPRING;
     }
     else{
-        cerr << "ERROR! JOINT TYPE NOT UNDERSTOOD \n";
+        AF_ERROR("JOINT TYPE NOT UNDERSTOOD ");
         jointType = afJointType::INVALID;
     }
 
@@ -635,9 +636,7 @@ bool ADFUtils::getCollisionAttribsFromNode(YAML::Node *a_node, afCollisionAttrib
                 attribs->m_groups.push_back(gNum);
             }
             else{
-                cerr << "WARNING: Body Collision group number is \""
-                          << gNum
-                          << "\" but should be between [0 - 999], ignoring\n";
+                AF_WARN("Body Collision group number is \"%d\" but should be between [0 - 999], ignoring", gNum);
             }
         }
     }
@@ -786,7 +785,7 @@ bool ADFUtils::getInertialAttrisFromNode(YAML::Node *a_node, afInertialAttribute
     bool valid = true;
 
     if(!massNode.IsDefined()){
-        cerr << "WARNING: Body's mass is not defined, ignoring!\n";
+        AF_WARN("Body's mass is not defined, ignoring!");
         return false;
     }
     else{
@@ -931,7 +930,7 @@ bool ADFUtils::getPluginAttribsFromNode(YAML::Node *a_node, vector<afPluginAttri
             attribs->push_back(pluginAttribs);
         }
         catch(YAML::Exception e){
-            cerr << "ERROR! FAILED TO LOAD PLUGIN " << endl;
+            AF_ERROR("FAILED TO LOAD PLUGIN ");
             e.what();
             continue;
         }
@@ -990,7 +989,7 @@ afCollisionMeshShapeType ADFUtils::getCollisionMeshShapeTypeFromString(const str
         meshShapeType = afCollisionMeshShapeType::POINT_CLOUD;
     }
     else{
-        cerr << "ERROR! COLLISION MESH TYPE \"" << a_shape_str << "\" NOT UNDERSTOOD \n";
+        AF_ERROR("COLLISION MESH TYPE \"%s\" NOT UNDERSTOOD ", a_shape_str.c_str());
     }
     return meshShapeType;
 }
@@ -1008,7 +1007,7 @@ afControlType ADFUtils::getControlTypeFromString(const string &a_control_str)
         controlType = afControlType::POSITION;;
     }
     else{
-        cerr << "ERROR! FOR CONTROL TYPE " << a_control_str << " NOT UNDERSTOOD";
+        AF_ERROR("FOR CONTROL TYPE %s NOT UNDERSTOOD", a_control_str.c_str());
     }
     return controlType;
 }
@@ -1076,7 +1075,7 @@ bool ADFUtils::copyPrimitiveShapeData(YAML::Node *shape_node, afPrimitiveShapeAt
             attribs->m_axisType = afAxisType::Z;
         }
         else{
-            cerr << "WARNING: Axis string \"" << axis << "\" not understood!\n";
+            AF_WARN("Axis string \"%s\" not understood!", axis.c_str());
             attribs->m_axisType = afAxisType::Z;
         }
     }
@@ -1141,7 +1140,7 @@ bool ADFLoader_1_0::loadObjectAttribs(YAML::Node *a_node, string a_objName, afTy
 {
     YAML::Node& rootNode = *a_node;
     if (rootNode.IsNull()){
-        cerr << "ERROR! OBJECT'S YAML NODE IS NULL\n";
+        AF_ERROR("OBJECT'S YAML NODE IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -1173,12 +1172,12 @@ bool ADFLoader_1_0::loadLightAttribs(YAML::Node *a_node, afLightAttributes *attr
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! LIGHT'S " << node << " NODE IS NULL\n";
+        AF_ERROR("LIGHT'S %s NODE IS NULL", YAML::Dump(node).c_str());
         return false;
     }
 
     if (attribs == nullptr){
-        cerr << "ERROR! LIGHT'S ATTRIBUTES IS A NULLPTR\n";
+        AF_ERROR("LIGHT'S ATTRIBUTES IS A NULLPTR");
         return false;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -1258,12 +1257,12 @@ bool ADFLoader_1_0::loadCameraAttribs(YAML::Node *a_node, afCameraAttributes *at
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! CAMERA'S " << node << " NODE IS NULL\n";
+        AF_ERROR("CAMERA'S %s NODE IS NULL", YAML::Dump(node).c_str());
         return false;
     }
 
     if (attribs == nullptr){
-        cerr << "ERROR! CAMERA'S ATTRIBUTES IS A NULLPTR\n";
+        AF_ERROR("CAMERA'S ATTRIBUTES IS A NULLPTR");
         return false;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -1370,7 +1369,7 @@ bool ADFLoader_1_0::loadCameraAttribs(YAML::Node *a_node, afCameraAttributes *at
         attribs->m_publishImageResolution.m_defined = true;
     }
     else if (attribs->m_windowResolution.m_defined){
-        cerr << "INFO! FOR CAMERA " << attribs->m_identificationAttribs.m_name << " PUBLISH IMAGE RESOLUTION NOT SPECIFIED THEREFORE USING DEFINED WINDOW RESOLUTION.";
+        AF_INFO("FOR CAMERA %s PUBLISH IMAGE RESOLUTION NOT SPECIFIED THEREFORE USING DEFINED WINDOW RESOLUTION.", attribs->m_identificationAttribs.m_name.c_str());
         attribs->m_publishImageResolution = attribs->m_windowResolution;
     }
 
@@ -1468,11 +1467,11 @@ bool ADFLoader_1_0::loadCameraAttribs(YAML::Node *a_node, afCameraAttributes *at
         try{
             attribs->m_projectionMatrix = projectionMatrixNode.as<vector<vector<double>>>();
             attribs->m_useCustomProjectionMatrix = true;
-            cerr << "INFO! CUSTOM PROJECTION MATRIX DEFINED FOR CAMERA " << attribs->m_identificationAttribs.m_name << endl;
+            AF_INFO("CUSTOM PROJECTION MATRIX DEFINED FOR CAMERA %s", attribs->m_identificationAttribs.m_name.c_str());
         }
         catch(YAML::Exception& e){
-            cerr << "ERROR! FAILED TO READ CUSTOM PROJECTION MATRIX FOR CAMERA " << attribs->m_identificationAttribs.m_name << endl;
-            cerr << "EXCEPTION! " << e.what() << endl;
+            AF_ERROR("FAILED TO READ CUSTOM PROJECTION MATRIX FOR CAMERA %s", attribs->m_identificationAttribs.m_name.c_str());
+            AF_ERROR("EXCEPTION! %s", e.what());
         }
     }
 
@@ -1483,12 +1482,12 @@ bool ADFLoader_1_0::loadRigidBodyAttribs(YAML::Node *a_node, afRigidBodyAttribut
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! RIGID BODY " << node << " NODE IS NULL\n";
+        AF_ERROR("RIGID BODY %s NODE IS NULL", YAML::Dump(node).c_str());
         return false;
     }
 
     if (attribs == nullptr){
-        cerr << "ERROR! RIGID BODY ATTRIBUTES IS A NULLPTR\n";
+        AF_ERROR("RIGID BODY ATTRIBUTES IS A NULLPTR");
         return false;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -1571,7 +1570,7 @@ bool ADFLoader_1_0::loadSoftBodyAttribs(YAML::Node *a_node, afSoftBodyAttributes
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! SOFT BODY'S YAML NODE IS NULL\n";
+        AF_ERROR("SOFT BODY'S YAML NODE IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -1644,7 +1643,7 @@ bool ADFLoader_1_0::loadSoftBodyAttribs(YAML::Node *a_node, afSoftBodyAttributes
 
 
     if (configDataNode.IsNull()){
-        printf("Warning, no soft body config properties defined");
+        AF_WARN("no soft body config properties defined");
     }
     else{
         if (cfg_kLSTNode.IsDefined()){
@@ -1791,12 +1790,12 @@ bool ADFLoader_1_0::loadGhostObjectAttribs(YAML::Node *a_node, afGhostObjectAttr
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! GHOST OBJECT " << node << " NODE IS NULL\n";
+        AF_ERROR("GHOST OBJECT %s NODE IS NULL", YAML::Dump(node).c_str());
         return false;
     }
 
     if (attribs == nullptr){
-        cerr << "ERROR! GHOST OBJECT ATTRIBUTES IS A NULLPTR\n";
+        AF_ERROR("GHOST OBJECT ATTRIBUTES IS A NULLPTR");
         return false;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -1847,7 +1846,7 @@ bool ADFLoader_1_0::loadJointAttribs(YAML::Node *a_node, afJointAttributes *attr
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! JOINT'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("JOINT'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -1939,7 +1938,7 @@ bool ADFLoader_1_0::loadJointAttribs(YAML::Node *a_node, afJointAttributes *attr
             attribs->m_coneTwistLimits.m_Z = limitsNode["z"].as<double>();
         }
         else{
-            cerr << "ERROR! FOR JOINT " << attribs->m_identificationAttribs.m_name << " UNABLE TO PARSE LIMITS " << endl;
+            AF_ERROR("FOR JOINT %s UNABLE TO PARSE LIMITS ", attribs->m_identificationAttribs.m_name.c_str());
         }
     }
 
@@ -1963,8 +1962,8 @@ bool ADFLoader_1_0::loadJointAttribs(YAML::Node *a_node, afJointAttributes *attr
                 attribs->m_sixDofLimits.m_upperLimit[5] = limitsNode["angular"]["high"]["z"].as<double>();
             }
             catch(YAML::Exception e){
-                cerr << e.what() << endl;
-                cerr << "ERROR! FOR JOINT " << attribs->m_identificationAttribs.m_name << " UNABLE TO PARSE LIMITS " << endl;
+                AF_ERROR("%s", e.what());
+                AF_ERROR("FOR JOINT %s UNABLE TO PARSE LIMITS ", attribs->m_identificationAttribs.m_name.c_str());
             }
         }
 
@@ -1983,12 +1982,12 @@ bool ADFLoader_1_0::loadJointAttribs(YAML::Node *a_node, afJointAttributes *attr
                     attribs->m_sixDofSpringAttribs.m_stiffness[5] = stiffnessNode["angular"]["z"].as<double>();
                 }
                 catch(YAML::Exception e){
-                    cerr << e.what() << endl;
-                    cerr << "ERROR! FOR JOINT " << attribs->m_identificationAttribs.m_name << " UNABLE TO PARSE STIFFNESS " << endl;
+                    AF_ERROR("%s", e.what());
+                    AF_ERROR("FOR JOINT %s UNABLE TO PARSE STIFFNESS ", attribs->m_identificationAttribs.m_name.c_str());
                 }
             }
             else{
-                cerr << "WARNING! FOR JOINT " << attribs->m_identificationAttribs.m_name << " OF TYPE `6 DOF SPRING` STIFFNESS NOT DEFINED " << endl;
+                AF_WARN("FOR JOINT %s OF TYPE `6 DOF SPRING` STIFFNESS NOT DEFINED ", attribs->m_identificationAttribs.m_name.c_str());
             }
 
             // COPY EQUILIBRIUM POINT VALUES
@@ -2003,12 +2002,12 @@ bool ADFLoader_1_0::loadJointAttribs(YAML::Node *a_node, afJointAttributes *attr
                     attribs->m_sixDofSpringAttribs.m_equilibriumPoint[5] = equilibriumPointNode["angular"]["z"].as<double>();
                 }
                 catch(YAML::Exception e){
-                    cerr << e.what() << endl;
-                    cerr << "ERROR! FOR JOINT " << attribs->m_identificationAttribs.m_name << " UNABLE TO PARSE EQUILIBRIUM POINT " << endl;
+                    AF_ERROR("%s", e.what());
+                    AF_ERROR("FOR JOINT %s UNABLE TO PARSE EQUILIBRIUM POINT ", attribs->m_identificationAttribs.m_name.c_str());
                 }
             }
             else{
-                cerr << "WARNING! FOR JOINT " << attribs->m_identificationAttribs.m_name << " OF TYPE `6 DOF SPRING` EQUILIBRIUM POINT NOT DEFINED " << endl;
+                AF_WARN("FOR JOINT %s OF TYPE `6 DOF SPRING` EQUILIBRIUM POINT NOT DEFINED ", attribs->m_identificationAttribs.m_name.c_str());
             }
 
             // COPY DAMPING VALUES
@@ -2023,12 +2022,12 @@ bool ADFLoader_1_0::loadJointAttribs(YAML::Node *a_node, afJointAttributes *attr
                     attribs->m_sixDofSpringAttribs.m_damping[5] = dampingNode["angular"]["z"].as<double>();
                 }
                 catch(YAML::Exception e){
-                    cerr << e.what() << endl;
-                    cerr << "ERROR! FOR JOINT " << attribs->m_identificationAttribs.m_name << " UNABLE TO PARSE DAMPING " << endl;
+                    AF_ERROR("%s", e.what());
+                    AF_ERROR("FOR JOINT %s UNABLE TO PARSE DAMPING ", attribs->m_identificationAttribs.m_name.c_str());
                 }
             }
             else{
-                cerr << "WARNING! FOR JOINT " << attribs->m_identificationAttribs.m_name << " OF TYPE `6 DOF SPRING` DAMPING NOT DEFINED " << endl;
+                AF_WARN("FOR JOINT %s OF TYPE `6 DOF SPRING` DAMPING NOT DEFINED ", attribs->m_identificationAttribs.m_name.c_str());
             }
         }
     }
@@ -2066,7 +2065,7 @@ bool ADFLoader_1_0::loadSensorAttribs(YAML::Node *a_node, afSensorAttributes *at
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! SENSOR'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("SENSOR'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -2085,8 +2084,8 @@ bool ADFLoader_1_0::loadSensorAttribs(YAML::Node *a_node, afSensorAttributes *at
         attribs->m_sensorType = ADFUtils::getSensorTypeFromString(typeNode.as<string>());
     }
     catch (YAML::Exception& e){
-        cerr << "ERROR! SENSOR TYPE NOT DEFINED, IGNORING " << endl;
-        cerr << e.what() << endl;
+        AF_ERROR("SENSOR TYPE NOT DEFINED, IGNORING ");
+        AF_ERROR("%s", e.what());
         return 0;
     }
 
@@ -2108,7 +2107,7 @@ bool ADFLoader_1_0::loadSensorAttribs(YAML::Node *a_node, afSensorAttributes *at
     }
         break;
     default:{
-        cerr << "SENSOR TYPE " << typeNode.as<string>() << " NOT IMPLEMENTED YET" << endl;
+        AF_ERROR("SENSOR TYPE %s NOT IMPLEMENTED YET", typeNode.as<string>().c_str());
         result = false;
     }
         break;
@@ -2121,7 +2120,7 @@ bool ADFLoader_1_0::loadRayTracerSensorAttribs(YAML::Node *a_node, afRayTracerSe
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! SENSOR'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("SENSOR'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -2190,7 +2189,7 @@ bool ADFLoader_1_0::loadRayTracerSensorAttribs(YAML::Node *a_node, afRayTracerSe
         double start_offset = startOffsetNode.as<double>();
 
         if (resolution < 2){
-            cerr << "ERROR! FOR SENSOR \"" << attribs->m_identificationAttribs.m_name << "\" RESOLUTION MUST BE GREATER THAN EQUAL TO 2. IGNORING! \n";
+            AF_ERROR("FOR SENSOR \"%s\" RESOLUTION MUST BE GREATER THAN EQUAL TO 2. IGNORING! ", attribs->m_identificationAttribs.m_name.c_str());
             return false;
         }
 
@@ -2240,7 +2239,7 @@ bool ADFLoader_1_0::loadResistanceSensorAttribs(YAML::Node *a_node, afResistance
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! SENSOR'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("SENSOR'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -2290,7 +2289,7 @@ bool ADFLoader_1_0::loadContactSensorAttribs(YAML::Node *a_node, afContactSensor
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! SENSOR'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("SENSOR'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -2335,7 +2334,7 @@ bool ADFLoader_1_0::loadActuatorAttribs(YAML::Node *a_node, afActuatorAttributes
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! ACTUATOR'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("ACTUATOR'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -2354,8 +2353,8 @@ bool ADFLoader_1_0::loadActuatorAttribs(YAML::Node *a_node, afActuatorAttributes
         attribs->m_actuatorType = ADFUtils::getActuatorTypeFromString(typeNode.as<string>());
     }
     catch (YAML::Exception& e){
-        cerr << "ERROR! ACTUATOR TYPE NOT DEFINED, IGNORING " << endl;
-        cerr << e.what() << endl;
+        AF_ERROR("ACTUATOR TYPE NOT DEFINED, IGNORING ");
+        AF_ERROR("%s", e.what());
         return 0;
     }
 
@@ -2371,7 +2370,7 @@ bool ADFLoader_1_0::loadActuatorAttribs(YAML::Node *a_node, afActuatorAttributes
     }
         break;
     default:{
-        cerr << "ACTUATOR TYPE " << typeNode.as<string>() << " NOT IMPLEMENTED YET" << endl;
+        AF_ERROR("ACTUATOR TYPE %s NOT IMPLEMENTED YET", typeNode.as<string>().c_str());
         result = false;
     }
         break;
@@ -2384,7 +2383,7 @@ bool ADFLoader_1_0::loadConstraintActuatorAttribs(YAML::Node *a_node, afConstrai
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! ACTUATOR'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("ACTUATOR'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -2419,7 +2418,7 @@ bool ADFLoader_1_0::loadVehicleAttribs(YAML::Node* a_node, afVehicleAttributes *
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! VEHICLE'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("VEHICLE'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -2459,7 +2458,7 @@ bool ADFLoader_1_0::loadVolumeAttribs(YAML::Node *a_node, afVolumeAttributes *at
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! VOLUMES'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("VOLUMES'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -2513,7 +2512,7 @@ bool ADFLoader_1_0::loadVolumeAttribs(YAML::Node *a_node, afVolumeAttributes *at
             attribs->m_specificationType = afVolumeSpecificationType::MULTI_IMAGE;
         }
         catch(YAML::Exception& e){
-            cerr << "ERROR! FAILED TO LOAD VOLUME: " << attribs->m_identificationAttribs.m_name << endl;
+            AF_ERROR("FAILED TO LOAD VOLUME: %s", attribs->m_identificationAttribs.m_name.c_str());
             e.what();
             return 0;
         }
@@ -2530,7 +2529,7 @@ bool adf_loader_1_0::ADFLoader_1_0::loadPointCloudAttribs(YAML::Node *a_node, af
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! POINT CLOUD'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("POINT CLOUD'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -2560,7 +2559,7 @@ bool ADFLoader_1_0::loadInputDeviceAttribs(YAML::Node* a_node, afInputDeviceAttr
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! PHYSICAL DEVICE'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("PHYSICAL DEVICE'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -2596,7 +2595,7 @@ bool ADFLoader_1_0::loadInputDeviceAttribs(YAML::Node* a_node, afInputDeviceAttr
         attribs->m_hardwareName = hardwareNameNode.as<string>();
     }
     else{
-        cerr << "ERROR! PHYSICAL DEVICES HARDWARE NAME NOT DEFINED, IGNORING \n";
+        AF_ERROR("PHYSICAL DEVICES HARDWARE NAME NOT DEFINED, IGNORING ");
         return 0;
     }
 
@@ -2663,7 +2662,7 @@ bool ADFLoader_1_0::loadSimulatedDeviceAttribs(YAML::Node *a_node, afSimulatedDe
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! PHYSICAL DEVICE'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("PHYSICAL DEVICE'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -2744,7 +2743,7 @@ bool ADFLoader_1_0::loadTeleRoboticUnitsAttribs(YAML::Node *a_node, string a_fil
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! ALL INPUT DEVICES'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("ALL INPUT DEVICES'S YAML CONFIG DATA IS NULL");
         return 0;
     }
 
@@ -2789,7 +2788,7 @@ bool ADFLoader_1_0::loadTeleRoboticUnitsAttribs(YAML::Node *a_node, string a_fil
                 }
             }
             else{
-                std::cerr << "ERROR! DEVICE INDEX : \"" << devIdx << "\" > \"" << inputDevicesNode.size() << "\" NO. OF DEVICE SPECIFIED IN \"" << filePath.c_str() << "\"\n";
+                AF_ERROR("DEVICE INDEX : \"%d\" > \"%zu\" NO. OF DEVICE SPECIFIED IN \"%s\"", devIdx, inputDevicesNode.size(), filePath.c_str().c_str());
                 load_status = false;
             }
         }
@@ -2806,8 +2805,8 @@ bool ADFLoader_1_0::loadModelAttribs(string a_filepath, afModelAttributes *attri
         return loadModelAttribs(&node, attribs);
     }
     catch(YAML::Exception& e){
-        cerr << e.what() << endl;
-        cerr << "Failed to Load " << a_filepath << endl;
+        AF_ERROR("%s", e.what());
+        AF_ERROR("Failed to Load %s", a_filepath.c_str());
         return false;
     }
 }
@@ -2817,7 +2816,7 @@ bool ADFLoader_1_0::loadModelAttribs(YAML::Node *a_node, afModelAttributes *attr
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! MODEL'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("MODEL'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -3062,8 +3061,8 @@ bool ADFLoader_1_0::loadWorldAttribs(string a_filepath, afWorldAttributes *attri
     return loadWorldAttribs(&node, attribs);
     }
     catch(YAML::Exception& e){
-        cerr << e.what() << endl;
-        cerr << "Failed to Load " << a_filepath << endl;
+        AF_ERROR("%s", e.what());
+        AF_ERROR("Failed to Load %s", a_filepath.c_str());
         return false;
     }
 }
@@ -3073,7 +3072,7 @@ bool ADFLoader_1_0::loadWorldAttribs(YAML::Node *a_node, afWorldAttributes *attr
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! WORLD'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("WORLD'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -3187,8 +3186,8 @@ bool ADFLoader_1_0::loadLaunchFileAttribs(string a_filepath, afLaunchAttributes 
         return loadLaunchFileAttribs(&node, attribs);
     }
     catch(YAML::Exception& e){
-        cerr << e.what() << endl;
-        cerr << "Failed to Load " << a_filepath << endl;
+        AF_ERROR("%s", e.what());
+        AF_ERROR("Failed to Load %s", a_filepath.c_str());
         return false;
     }
 }
@@ -3197,7 +3196,7 @@ bool ADFLoader_1_0::loadLaunchFileAttribs(YAML::Node *a_node, afLaunchAttributes
 {
     YAML::Node& node = *a_node;
     if (node.IsNull()){
-        cerr << "ERROR! LAUNCH FILE'S YAML CONFIG DATA IS NULL\n";
+        AF_ERROR("LAUNCH FILE'S YAML CONFIG DATA IS NULL");
         return 0;
     }
     ADFUtils::saveRawData(a_node, attribs);
@@ -3213,7 +3212,7 @@ bool ADFLoader_1_0::loadLaunchFileAttribs(YAML::Node *a_node, afLaunchAttributes
         attribs->m_worldFilepath = worldFilepathNode.as<string>();
     }
     else{
-        cerr << "ERROR! WORLD CONFIG NOT DEFINED \n";
+        AF_ERROR("WORLD CONFIG NOT DEFINED ");
         return 0;
     }
 
@@ -3221,7 +3220,7 @@ bool ADFLoader_1_0::loadLaunchFileAttribs(YAML::Node *a_node, afLaunchAttributes
         attribs->m_inputDevicesFilepath = inputDevicesFilepathNode.as<string>();
     }
     else{
-        cerr << "ERROR! INPUT DEVICES CONFIG NOT DEFINED \n";
+        AF_ERROR("INPUT DEVICES CONFIG NOT DEFINED ");
         return 0;
     }
 
@@ -3238,7 +3237,7 @@ bool ADFLoader_1_0::loadLaunchFileAttribs(YAML::Node *a_node, afLaunchAttributes
         }
     }
     else{
-        cerr << "PATH AND MODEL CONFIG NOT DEFINED \n";
+        AF_ERROR("PATH AND MODEL CONFIG NOT DEFINED ");
         return 0;
     }
 

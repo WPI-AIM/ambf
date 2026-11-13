@@ -40,6 +40,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "ambf_server/World.h"
 
 namespace ambf_comm{
@@ -213,7 +214,7 @@ void World::increment_sim_step(){
             m_skip_steps_ctr = 0;
         }
         if (m_skip_steps_ctr > m_num_skip_steps){
-            std::cerr << "WARN, Skipped " << m_skip_steps_ctr << " steps, Default skip limit " << m_num_skip_steps << std::endl;
+            AF_WARN("Skipped %d steps, Default skip limit %d", m_skip_steps_ctr, m_num_skip_steps);
         }
     }
     m_State.sim_step++;

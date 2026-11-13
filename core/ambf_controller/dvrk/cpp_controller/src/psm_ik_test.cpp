@@ -1,3 +1,4 @@
+#include "afLogger.h"
 #include "psm_ik_test.h"
 
 PSM::PSM() {}
@@ -129,18 +130,9 @@ std::vector<float> PSM::testIK(const std::vector<float> desired_q) {
     std::vector<float> computed_q = this->computeIK(T_7_0);
 
 
-    std::cout << "desired: " <<  desired_q[0] << ", " <<  desired_q[1] << ", " <<  desired_q[2] << ", " <<  desired_q[3] << ", " <<  desired_q[4] << ", " <<  desired_q[5] << ", " <<  desired_q[6] << ", " <<  desired_q[7] << std::endl;
-    std::cout << "cal    : " << computed_q[0] << ", " << computed_q[1] << ", " << computed_q[2] << ", " << computed_q[3] << ", " << computed_q[4] << ", " << computed_q[5] << ", " << computed_q[6] << ", " << computed_q[7] << std::endl;
-    std::cout << "diff   : "
-              << std::roundf(desired_q[0] - computed_q[0]) << ", "
-              << std::roundf(desired_q[1] - computed_q[1]) << ", "
-              << std::roundf(desired_q[2] - computed_q[2]) << ", "
-              << std::roundf(desired_q[3] - computed_q[3]) << ", "
-              << std::roundf(desired_q[4] - computed_q[4]) << ", "
-              << std::roundf(desired_q[5] - computed_q[5]) << ", "
-              << std::roundf(desired_q[6] - computed_q[6]) << ", "
-              << std::roundf(desired_q[7] - computed_q[7]) << ", "
-              << std::endl;
+    AF_INFO("desired: %f, %f, %f, %f, %f, %f, %f, %f", desired_q[0], desired_q[1], desired_q[2], desired_q[3], desired_q[4], desired_q[5], desired_q[6], desired_q[7]);
+    AF_INFO("cal    : %f, %f, %f, %f, %f, %f, %f, %f", computed_q[0], computed_q[1], computed_q[2], computed_q[3], computed_q[4], computed_q[5], computed_q[6], computed_q[7]);
+    AF_INFO("diff   : %f, %f, %f, %f, %f, %f, %f, %f, ", std::roundf(desired_q[0] - computed_q[0]), std::roundf(desired_q[1] - computed_q[1]), std::roundf(desired_q[2] - computed_q[2]), std::roundf(desired_q[3] - computed_q[3]), std::roundf(desired_q[4] - computed_q[4]), std::roundf(desired_q[5] - computed_q[5]), std::roundf(desired_q[6] - computed_q[6]), std::roundf(desired_q[7] - computed_q[7]));
 
     return computed_q;
 }
@@ -153,10 +145,10 @@ void PSM::testAmbfPsm() {
 
     std::vector<std::string> object_names = client.getRigidBodyNames();
 
-    std::cout << "object_names" <<std::endl;
+    AF_INFO("object_names");
     for(std::string object_name : object_names)
-        std::cout << object_name << ", ";
-    std::cout << std::endl;
+        AF_INFO("%s, ", object_name.c_str());
+    AF_INFO("");
 
 
     rigidBodyPtr b = client.getRigidBody("psm/baselink", true);
@@ -214,18 +206,9 @@ void PSM::testAmbfPsm() {
         b->set_joint_pos<std::string>("toolpitchlink-toolgripper1link", computed_q[5]);
         b->set_joint_pos<std::string>("toolpitchlink-toolgripper2link", 0.0);
 
-        std::cout << "desired: " <<  desired_q[0] << ", " <<  desired_q[1] << ", " <<  desired_q[2] << ", " <<  desired_q[3] << ", " <<  desired_q[4] << ", " <<  desired_q[5] << ", " <<  desired_q[6] << ", " <<  desired_q[7] << std::endl;
-        std::cout << "cal    : " << computed_q[0] << ", " << computed_q[1] << ", " << computed_q[2] << ", " << computed_q[3] << ", " << computed_q[4] << ", " << computed_q[5] << ", " << computed_q[6] << ", " << computed_q[7] << std::endl;
-        std::cout << "diff   : "
-                  << std::roundf(desired_q[0] - computed_q[0]) << ", "
-                  << std::roundf(desired_q[1] - computed_q[1]) << ", "
-                  << std::roundf(desired_q[2] - computed_q[2]) << ", "
-                  << std::roundf(desired_q[3] - computed_q[3]) << ", "
-                  << std::roundf(desired_q[4] - computed_q[4]) << ", "
-                  << std::roundf(desired_q[5] - computed_q[5]) << ", "
-                  << std::roundf(desired_q[6] - computed_q[6]) << ", "
-                  << std::roundf(desired_q[7] - computed_q[7]) << ", "
-                  << std::endl;
+        AF_INFO("desired: %f, %f, %f, %f, %f, %f, %f, %f", desired_q[0], desired_q[1], desired_q[2], desired_q[3], desired_q[4], desired_q[5], desired_q[6], desired_q[7]);
+        AF_INFO("cal    : %f, %f, %f, %f, %f, %f, %f, %f", computed_q[0], computed_q[1], computed_q[2], computed_q[3], computed_q[4], computed_q[5], computed_q[6], computed_q[7]);
+        AF_INFO("diff   : %f, %f, %f, %f, %f, %f, %f, %f, ", std::roundf(desired_q[0] - computed_q[0]), std::roundf(desired_q[1] - computed_q[1]), std::roundf(desired_q[2] - computed_q[2]), std::roundf(desired_q[3] - computed_q[3]), std::roundf(desired_q[4] - computed_q[4]), std::roundf(desired_q[5] - computed_q[5]), std::roundf(desired_q[6] - computed_q[6]), std::roundf(desired_q[7] - computed_q[7]));
         usleep(500000);
     }
 

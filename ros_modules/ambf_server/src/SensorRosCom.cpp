@@ -40,6 +40,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include <ambf_server/SensorRosCom.h>
 
 SensorRosCom::SensorRosCom(std::string a_name, std::string a_namespace, int a_freq_min, int a_freq_max, double time_out): SensorRosComBase(a_name, a_namespace, a_freq_min, a_freq_max, time_out){
@@ -63,7 +64,7 @@ void SensorRosCom::init(){
        &SensorRosCom::sub_cb, this);
 
     m_thread = std::thread(std::bind(&SensorRosCom::run_publishers, this));
-    std::cerr << "INFO! Thread Joined: " << m_name << std::endl;
+    AF_INFO("Thread Joined: %s", m_name.c_str());
 }
 
 void SensorRosCom::reset_cmd(){
@@ -99,7 +100,7 @@ void ContactSensorRosCom::init(){
        &ContactSensorRosCom::sub_cb, this);
 
     m_thread = std::thread(std::bind(&ContactSensorRosCom::run_publishers, this));
-    std::cerr << "INFO! Thread Joined: " << m_name << std::endl;
+    AF_INFO("Thread Joined: %s", m_name.c_str());
 }
 
 void ContactSensorRosCom::reset_cmd(){

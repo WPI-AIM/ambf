@@ -36,6 +36,7 @@
 * Contributor: Adnan Munawar
 *********************************************************************/
 
+#include "afLogger.h"
 #include "dvrk_arm/Timing.h"
 
 namespace ros {
@@ -70,7 +71,7 @@ bool DVRK_Rate::sleep()
   // detect backward jumps in time
   if (actual_end < start_)
   {
-    std::cerr << "Time shift backwards" << std::endl;
+    AF_ERROR("Time shift backwards");
     expected_end = actual_end + expected_cycle_time_;
   }
 
@@ -98,14 +99,7 @@ bool DVRK_Rate::sleep()
   {
       delay_no++;
       if(prnt_info){
-      std::cerr<< "Delay No: "<<delay_no<<std::endl
-               << "Packets Received: "<<packet_no<<std::endl
-               << "Min      Cycle Time(s) :"<< min_cycle_time_.toSec() << std::endl
-               << "Max      Cycle Time(s) :"<< max_cycle_time_.toSec() << std::endl
-               << "Mean     Cycle Time(s) :"<< mean_cycle_time << std::endl
-               << "Actual   Cycle Time(s) :"<< actual_cycle_time_.toSec() << std::endl
-               << "Expected Cycle Time(s) :"<< expected_cycle_time_.toSec() << std::endl
-               << "-----------------------------------------------"<< std::endl;
+      AF_ERROR("Delay No: %d\nPackets Received: %d\nMin      Cycle Time(s) :%f\nMax      Cycle Time(s) :%f\nMean     Cycle Time(s) :%f\nActual   Cycle Time(s) :%f\nExpected Cycle Time(s) :%f\n-----------------------------------------------", delay_no, packet_no, min_cycle_time_.toSec(), max_cycle_time_.toSec(), mean_cycle_time, actual_cycle_time_.toSec(), expected_cycle_time_.toSec());
       }
       // if we've jumped forward in time, or the loop has taken more than a full extra
       // cycle, reset our cycle

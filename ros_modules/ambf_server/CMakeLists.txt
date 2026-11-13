@@ -42,6 +42,12 @@ project(ambf_server)
 
 set (BUILD_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/include/ambf_server")
 make_directory(${BUILD_INCLUDE_DIR})
+set (AF_LOGGER_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/include")
+file (MAKE_DIRECTORY "${AF_LOGGER_INCLUDE_DIR}")
+configure_file (
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../core/ambf_framework/afLogger.h"
+  "${AF_LOGGER_INCLUDE_DIR}/afLogger.h"
+  COPYONLY)
 
 set (ROS1_depends geometry_msgs ambf_msgs tf2 message_generation)
 find_package (catkin QUIET
@@ -55,7 +61,7 @@ if (catkin_FOUND)
     LIBRARIES ambf_server
     CATKIN_DEPENDS ${ROS1_depends}
     )
-  include_directories (include ${catkin_INCLUDE_DIRS})
+  include_directories (include "${AF_LOGGER_INCLUDE_DIR}" ${catkin_INCLUDE_DIRS})
 
 else (catkin_FOUND)
 
@@ -76,7 +82,7 @@ else (catkin_FOUND)
     foreach (_dep ${ROS2_depends})
       find_package (${_dep} REQUIRED)
     endforeach ()
-    include_directories (include)
+    include_directories (include "${AF_LOGGER_INCLUDE_DIR}")
     link_directories (${ament_cmake_LIBRARY_DIRS})
   endif (ament_cmake_FOUND)
 endif (catkin_FOUND)
@@ -153,6 +159,11 @@ else ()
 
   install (
     DIRECTORY ${BUILD_INCLUDE_DIR}
+    DESTINATION include
+    )
+
+  install (
+    FILES "${AF_LOGGER_INCLUDE_DIR}/afLogger.h"
     DESTINATION include
     )
 

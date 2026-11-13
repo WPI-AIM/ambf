@@ -2,6 +2,7 @@
 #define _ambf_ral_h
 
 // to define AMBF_ROS1, AMBF_ROS2 , AMBF_ROS_DISTRO
+#include "afLogger.h"
 #include <ambf_server/ambf_ral_config.h>
 
 // this file is based on cisst-ros/cisst_ros_bridge cisst_ral.h. we
@@ -123,7 +124,7 @@ namespace ambf_ral {
         ambf_ral::clean_namespace(clean_topic);
         publisher = std::make_shared<ros::Publisher>(node->advertise<_ros_t>(clean_topic, queue_size, latched));
         if (!publisher) {
-            std::cerr << "Failed to create publisher for " << clean_topic << std::endl;
+            AF_ERROR("Failed to create publisher for %s", clean_topic.c_str());
         }
     }
 
@@ -139,7 +140,7 @@ namespace ambf_ral {
         ambf_ral::clean_namespace(clean_topic);
         subscriber = std::make_shared<ros::Subscriber>(node->subscribe(clean_topic, queue_size, cb, instance));
         if (!subscriber) {
-            std::cerr << "Failed to create subscriber for " << clean_topic << std::endl;
+            AF_ERROR("Failed to create subscriber for %s", clean_topic.c_str());
         }
     }
 
@@ -155,7 +156,7 @@ namespace ambf_ral {
         ambf_ral::clean_namespace(clean_topic);
         subscriber = std::make_shared<ros::Subscriber>(node->subscribe(clean_topic, queue_size, cb, instance));
         if (!subscriber) {
-            std::cerr << "Failed to create subscriber for " << clean_topic << std::endl;
+            AF_ERROR("Failed to create subscriber for %s", clean_topic.c_str());
         }
     }
 
@@ -315,7 +316,7 @@ namespace ambf_ral {
         }
         publisher = node->create_publisher<_ros_t>(clean_topic, qos);
         if (!publisher) {
-          std::cerr << "Failed to create publisher for " << clean_topic << std::endl;
+          AF_ERROR("Failed to create publisher for %s", clean_topic.c_str());
         }
     }
 
@@ -335,7 +336,7 @@ namespace ambf_ral {
                                                                  instance,
                                                                  std::placeholders::_1));
         if (!subscriber) {
-            std::cerr << "Failed to create subscriber for " << clean_topic << std::endl;
+            AF_ERROR("Failed to create subscriber for %s", clean_topic.c_str());
         }
     }
 
@@ -355,7 +356,7 @@ namespace ambf_ral {
                                                                  instance,
                                                                  std::placeholders::_1));
         if (!subscriber) {
-            std::cerr << "Failed to create subscriber for " << clean_topic << std::endl;
+            AF_ERROR("Failed to create subscriber for %s", clean_topic.c_str());
         }
     }
 

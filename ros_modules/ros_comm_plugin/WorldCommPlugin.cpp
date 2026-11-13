@@ -1,3 +1,4 @@
+#include "afLogger.h"
 #include "WorldCommPlugin.h"
 
 AF_REGISTER_WORLD_PLUGIN(afWorldCommunicationPlugin);
@@ -7,7 +8,7 @@ int afWorldCommunicationPlugin::init(const afWorldPtr a_afWorld, const afWorldAt
     m_worldPtr = a_afWorld;
 
     if (m_worldPtr == nullptr){
-        cerr << "ERROR! WORLD IS NULLPTR, FAILED TO INITIALIZE COMMUNICATION PLUGIN" << endl;
+        AF_ERROR("WORLD IS NULLPTR, FAILED TO INITIALIZE COMMUNICATION PLUGIN");
         return 0;
     }
 
@@ -93,13 +94,13 @@ void afWorldCommunicationPlugin::worldFetchCommand(afWorldPtr worldPtr, double)
     }
 
     if (m_afWorldCommPtr->get_reset_flag()){
-        std::cerr << "INFO! RESET CALLED FROM WORLD COMM" << std::endl;
+        AF_INFO("RESET CALLED FROM WORLD COMM");
         m_worldPtr->setResetFlag();
         m_afWorldCommPtr->clear_reset_flag();
     }
 
     if (m_afWorldCommPtr->get_reset_bodies_flag()){
-        std::cerr << "INFO! RESET BODIES CALLED FROM WORLD COMM" << std::endl;
+        AF_INFO("RESET BODIES CALLED FROM WORLD COMM");
         m_worldPtr->setResetBodiesFlag();
         m_afWorldCommPtr->clear_reset_bodies_flag();
     }

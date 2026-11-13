@@ -42,6 +42,7 @@
 
 #ifndef ROSCOMBASE_H
 #define ROSCOMBASE_H
+#include "afLogger.h"
 #include <thread>
 #include <ambf_server/ambf_ral.h>
 #include <ambf_server/CmdWatchDog.h>
@@ -69,7 +70,7 @@ public:
         if (s_initialized == false) {
             s_ral = new ambf_ral::ral("AMBF");
             s_initialized = true;
-            std::cerr << "INFO! INITIALIZING ROS 1 NODE HANDLE FOR AMBF" << std::endl;
+            AF_INFO("INITIALIZING ROS 1 NODE HANDLE FOR AMBF");
         }
         result = s_ral->node();
 #elif AMBF_ROS2
@@ -78,13 +79,11 @@ public:
         // find in map
         auto found = s_rals.find(_real_name);
         if (found != s_rals.end()) {
-            std::cerr << "WARNING! Trying to create a new ROS2 node with an existing name: "
-                      << _real_name << " (based on user provided name " << node_name << ")" << std::endl;
-            std::cerr << "WARNING! Returning the found node instead " << std::endl;
+            AF_WARN("Trying to create a new ROS2 node with an existing name: %s (based on user provided name %s)", _real_name.c_str(), node_name.c_str());
+            AF_WARN("Returning the found node instead ");
             result = s_rals[_real_name]->node();
         } else {
-            std::cerr << "INFO! Created a new ROS2 node for: "
-                      << _real_name << " (based on user provided name " << node_name << ")" << std::endl;
+            AF_INFO("Created a new ROS2 node for: %s (based on user provided name %s)", _real_name.c_str(), node_name.c_str());
             ambf_ral::ral * _ral = new ambf_ral::ral(_real_name);
             s_rals[_real_name] = _ral;
             result = _ral->node();
@@ -104,7 +103,7 @@ public:
         if (s_initialized) {
             result = s_ral->node();
         } else {
-            std::cerr << "ERROR! getNode CALLED BEFORE getNodeAndRegister FOR: " << node_name << std::endl;
+            AF_ERROR("getNode CALLED BEFORE getNodeAndRegister FOR: %s", node_name.c_str());
         }
 #elif AMBF_ROS2
         std::string _real_name = node_name;
@@ -114,8 +113,7 @@ public:
         if (found != s_rals.end()) {
             result = found->second->node();
         } else {
-            std::cerr << "INFO! getNode CALLED BEFORE getNodeAndRegister FOR: "
-                      << _real_name << " (based on user provided name " << node_name << ")" << std::endl;
+            AF_INFO("getNode CALLED BEFORE getNodeAndRegister FOR: %s (based on user provided name %s)", _real_name.c_str(), node_name.c_str());
         }
 #endif
         s_mutex.unlock();
@@ -128,14 +126,13 @@ public:
         bool success = false;
 #if AMBF_ROS1
         if (s_registeredInstances == 0) {
-          std::cerr << "WARNING: TRYING TO DESTROY MORE COMM INSTANCES THAN REGISTERED FOR: " << node_name << std::endl;
+          AF_WARN("TRYING TO DESTROY MORE COMM INSTANCES THAN REGISTERED FOR: %s", node_name.c_str());
           return false;
         }
         s_registeredInstances--;
-        std::cerr << "INFO! TOTAL ACTIVE COMM INSTANCES AFTER destroyNode for "
-                  << node_name << ": " << s_registeredInstances << std::endl;
+        AF_INFO("TOTAL ACTIVE COMM INSTANCES AFTER destroyNode for %s: %f", node_name.c_str(), s_registeredInstances);
         if (s_registeredInstances == 0) {
-            std::cerr << "INFO! DESTROYING ROS 1 NODE HANDLE\n";
+            AF_INFO("DESTROYING ROS 1 NODE HANDLE");
             ambf_ral::shutdown();
             delete s_ral;
         }
@@ -146,14 +143,12 @@ public:
         // find in map
         auto found = s_rals.find(_real_name);
         if (found != s_rals.end()) {
-            std::cerr << "INFO! DESTROYING ROS 2 NODE ROS: "
-                      << _real_name << " (based on user provided name " << node_name << ")" << std::endl;
+            AF_INFO("DESTROYING ROS 2 NODE ROS: %s (based on user provided name %s)", _real_name.c_str(), node_name.c_str());
             delete(found->second);
             s_rals.erase(found);
             success = true;
         } else {
-            std::cerr << "INFO! destroyNode couldn't find ROS 2 node for: "
-                      << _real_name << " (based on user provided name " << node_name << ")" << std::endl;
+            AF_INFO("destroyNode couldn't find ROS 2 node for: %s (based on user provided name %s)", _real_name.c_str(), node_name.c_str());
         }
         if (s_rals.size() == 0) {
             ambf_ral::shutdown();
@@ -297,8 +292,7 @@ void RosComBase<T_state, T_cmd>::run_publishers(void) {
             try {
                 rclcpp::spin_some(m_nodePtr);
             } catch (const std::exception & e) {
-                std::cerr << "ERROR! Exception caught while spinning node "
-                          << m_namespace + m_name << ": " << e.what() << std::endl;
+                AF_ERROR("Exception caught while spinning node %s: %s", (m_namespace + m_name).c_str(), e.what());
             }
             // rclcpp::spin_some(m_nodePtr);
 #endif
@@ -319,7 +313,7 @@ RosComBase<T_state, T_cmd>::~RosComBase(){
     m_thread.join();
     cleanUp();
     afROSNode::destroyNode(m_namespace + m_name);
-    std::cerr << "INFO! Thread ShutDown: " << m_namespace + m_name << std::endl;
+    AF_INFO("Thread ShutDown: %s", (m_namespace + m_name).c_str());
 }
 
 #endif

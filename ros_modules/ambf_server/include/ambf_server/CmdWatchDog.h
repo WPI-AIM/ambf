@@ -43,6 +43,7 @@
 #ifndef CMDWATCHDOG_H
 #define CMDWATCHDOG_H
 
+#include "afLogger.h"
 #include <iostream>
 #include <ambf_server/ambf_ral.h>
 
@@ -84,7 +85,7 @@ public:
     void consolePrint(const std::string & class_name) {
         if (m_initialized) {
             m_initialized = false;
-            std::cerr << "WatchDog expired, Resetting \"" << class_name << "\" command" << std::endl;
+            AF_ERROR("WatchDog expired, Resetting \"%s\" command", class_name.c_str());
         }
     }
 

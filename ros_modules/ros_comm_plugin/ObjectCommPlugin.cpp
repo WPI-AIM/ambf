@@ -1,3 +1,4 @@
+#include "afLogger.h"
 #include "ObjectCommPlugin.h"
 
 void copyVec(cVector3d* in, AMBF_RAL_MSG(geometry_msgs, Vector3)* out){
@@ -88,7 +89,7 @@ int afObjectCommunicationPlugin::init(const afBaseObjectPtr a_afObjectPtr, const
     m_objectPtr = a_afObjectPtr;
 
     if (m_objectPtr == nullptr){
-        cerr << "ERROR! OBJECT IS NULLPTR, FAILED TO INITIALIZE COMMUNICATION PLUGIN." << endl;
+        AF_ERROR("OBJECT IS NULLPTR, FAILED TO INITIALIZE COMMUNICATION PLUGIN.");
         return 0;
     }
 
@@ -203,7 +204,7 @@ int afObjectCommunicationPlugin::init(const afBaseObjectPtr a_afObjectPtr, const
         break;
     default:
     {
-        cerr << "WARNING! COMMUNICATION TYPE FOR OBJECT NAMED " << objName << " OF TYPE: " << m_objectPtr->getTypeAsStr() << " NOT IMPLEMENTED YET. IGNORING." << endl;
+        AF_WARN("COMMUNICATION TYPE FOR OBJECT NAMED %s OF TYPE: %s NOT IMPLEMENTED YET. IGNORING.", objName.c_str(), m_objectPtr->getTypeAsStr().c_str());
         return -1;
     }
         break;
@@ -388,8 +389,7 @@ void afObjectCommunicationPlugin::actuatorFetchCommand(afActuatorPtr actPtr, dou
                     castPtr->actuate(senPtr);
                 }
                 else{
-                    cerr << "ERROR! IN ACTUATOR CALLBACK " << castPtr->getName() <<
-                            ", REQUESTED SENSOR NAME " << sensorName << " NOT FOUND. IGNORING!" << endl;
+                    AF_ERROR("IN ACTUATOR CALLBACK %s, REQUESTED SENSOR NAME %s NOT FOUND. IGNORING!", castPtr->getName().c_str(), sensorName.c_str());
                 }
             }
             else{
@@ -721,8 +721,7 @@ void afObjectCommunicationPlugin::rigidBodyFetchCommand(afRigidBodyPtr afRBPtr, 
                              afCommand.pose.position.y,
                              afCommand.pose.position.z);
             if( cmd_rot_quat.length() < 0.9 || cmd_rot_quat.length() > 1.1 ){
-                cerr << "WARNING: BODY \"" << afRBPtr->getName() << "'s\" rotation quaternion command"
-                                                        " not normalized" << endl;
+                AF_WARN("BODY \"%s's\" rotation quaternion command not normalized", afRBPtr->getName().c_str());
                 if (cmd_rot_quat.length() < 0.1){
                     cmd_rot_quat.setW(1.0); // Invalid Quaternion
                 }
@@ -809,10 +808,7 @@ void afObjectCommunicationPlugin::rigidBodyFetchCommand(afRigidBodyPtr afRBPtr, 
                 joint->commandVelocity(jnt_cmd);
                 break;
             default:
-                cerr << "WARNING! FOR JOINT \"" <<
-                        afRBPtr->m_CJ_PairsActive[jntIdx].m_childJoint->getName() <<
-                        " \" COMMAND TYPE NOT UNDERSTOOD, SUPPORTED TYPES ARE 0 -> FORCE, 1 -> POSITION, 2 -> VELOCITY " <<
-                        endl;
+                AF_WARN("FOR JOINT \"%s \" COMMAND TYPE NOT UNDERSTOOD, SUPPORTED TYPES ARE 0 -> FORCE, 1 -> POSITION, 2 -> VELOCITY ", afRBPtr->m_CJ_PairsActive[jntIdx].m_childJoint->getName().c_str());
                 break;
             }
         }
@@ -1109,16 +1105,14 @@ void afObjectCommunicationPlugin::pointCloudFetchCommand(afPointCloudPtr pointCl
             }
             else{
                 // Parent not found.
-                cerr << "WARNING! FOR POINT CLOUD \""<< pointCloudPtr->getQualifiedName() <<
-                        "\" PARENT BODY \"" << frame_id <<
-                        "\" NOT FOUND" << endl;
+                AF_WARN("FOR POINT CLOUD \"%s\" PARENT BODY \"%s\" NOT FOUND", pointCloudPtr->getQualifiedName().c_str(), frame_id.c_str());
             }
         }
 
         pointCloudPtr->m_parentName = frame_id;
 
         if (pointCloudPtr->m_mpPtr->getNumPoints() != pcPtr->points.size()){
-            cerr << "INFO! FOR POINT CLOUD \"" << pointCloudPtr->getQualifiedName() << "\" NEW MSG SIZE CHANGED. CURRENT: " << pointCloudPtr->m_mpPtr->getNumPoints() << " | NEW: " << pcPtr->points.size() << " | DIFF: " << pointCloudPtr->m_mpPtr->getNumPoints() - pcPtr->points.size() << endl;
+            AF_INFO("FOR POINT CLOUD \"%s\" NEW MSG SIZE CHANGED. CURRENT: %u | NEW: %zu | DIFF: %zu", pointCloudPtr->getQualifiedName().c_str(), pointCloudPtr->m_mpPtr->getNumPoints(), pcPtr->points.size(), pointCloudPtr->m_mpPtr->getNumPoints() - pcPtr->points.size());
             pointCloudPtr->m_mpPtr->clear();
             for (int pIdx = 0 ; pIdx < pcPtr->points.size() ; pIdx++){
                 cVector3d pcPos(pcPtr->points[pIdx].x,

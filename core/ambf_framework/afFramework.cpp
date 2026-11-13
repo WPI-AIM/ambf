@@ -41,6 +41,7 @@
 //==============================================================================
 
 //------------------------------------------------------------------------------
+#include "afLogger.h"
 #include <chrono>
 #include "afFramework.h"
 #include "afConversions.h"
@@ -127,7 +128,7 @@ static cMatrix3d getPrimitiveAxisRotation(afAxisType a_axisType){
     case afAxisType::Z:
         break;
     default:
-        cerr << "ERROR! AXIS TYPE FOR VISUAL SHAPE NOT UNDERSTOOD" << endl;
+        AF_ERROR("AXIS TYPE FOR VISUAL SHAPE NOT UNDERSTOOD");
         break;
     }
 
@@ -198,7 +199,7 @@ cMesh *afShapeUtils::createVisualShape(const afPrimitiveShapeAttributes *a_primi
         break;
     }
     default:
-        cerr << "ERROR!, VISUAL SHAPE PRIMITIVE TYPE NOT UNDERSTOOD " << endl;
+        AF_ERROR("VISUAL SHAPE PRIMITIVE TYPE NOT UNDERSTOOD ");
         break;
     }
     return primMesh;
@@ -239,7 +240,7 @@ btCollisionShape *afShapeUtils::createCollisionShape(const afPrimitiveShapeAttri
             break;
         }
         default:
-            cerr << "ERROR! AXIS TYPE FOR COLLISION SHAPE NOT UNDERSTOOD" << endl;
+            AF_ERROR("AXIS TYPE FOR COLLISION SHAPE NOT UNDERSTOOD");
             break;
         }
         break;
@@ -264,7 +265,7 @@ btCollisionShape *afShapeUtils::createCollisionShape(const afPrimitiveShapeAttri
             break;
         }
         default:
-            cerr << "ERROR! AXIS TYPE FOR COLLISION SHAPE NOT UNDERSTOOD" << endl;
+            AF_ERROR("AXIS TYPE FOR COLLISION SHAPE NOT UNDERSTOOD");
             break;
         }
         break;
@@ -286,7 +287,7 @@ btCollisionShape *afShapeUtils::createCollisionShape(const afPrimitiveShapeAttri
             break;
         }
         default:
-            cerr << "ERROR! AXIS TYPE FOR COLLISION SHAPE NOT UNDERSTOOD" << endl;
+            AF_ERROR("AXIS TYPE FOR COLLISION SHAPE NOT UNDERSTOOD");
             break;
         }
         break;
@@ -297,7 +298,7 @@ btCollisionShape *afShapeUtils::createCollisionShape(const afPrimitiveShapeAttri
         break;
     }
     default:
-        cerr << "ERROR! COLLISION SHAPE PRIMITIVE TYPE NOT UNDERSTOOD" << endl;
+        AF_ERROR("COLLISION SHAPE PRIMITIVE TYPE NOT UNDERSTOOD");
         break;
     };
     collisionShape->setMargin(a_margin);
@@ -382,7 +383,7 @@ btCollisionShape* afShapeUtils::createCollisionShape(cMesh *a_collisionMesh,
                                                      afCollisionMeshShapeType a_meshType)
 {
     if (!afMeshHasCollisionGeometry(a_collisionMesh, a_meshType)) {
-        cerr << "WARNING! COLLISION MESH HAS INSUFFICIENT GEOMETRY. USING EMPTY COLLISION SHAPE" << endl;
+        AF_WARN("COLLISION MESH HAS INSUFFICIENT GEOMETRY. USING EMPTY COLLISION SHAPE");
         btCollisionShape* emptyShape = new btEmptyShape();
         emptyShape->setMargin(a_margin);
         return emptyShape;
@@ -453,9 +454,7 @@ btCompoundShape *afShapeUtils::createCollisionShape(cMultiMesh *a_collisionMulti
         {
             cMesh* mesh = (*it);
             if (!afMeshHasCollisionGeometry(mesh, a_meshType)){
-                cerr << "WARNING! COLLISION MESH \"" << a_collisionMultiMesh->m_name
-                     << "\" AT IDX " << idx
-                     << " HAS INSUFFICIENT TRIANGLE DATA. IGNORING!" << endl;
+                AF_WARN("COLLISION MESH \"%s\" AT IDX %d HAS INSUFFICIENT TRIANGLE DATA. IGNORING!", a_collisionMultiMesh->m_name.c_str(), idx);
                 idx++;
                 continue;
             }
@@ -489,7 +488,7 @@ btCompoundShape *afShapeUtils::createCollisionShape(cMultiMesh *a_collisionMulti
         {
             cMesh* mesh = (*it);
             if (mesh->m_vertices->getNumElements() < 3){
-                cerr << "ERROR! COLLISION MESH \"" << a_collisionMultiMesh->m_name  << "\" AT IDX " << idx << " HAS LESS THAN 3 VERTICES. IGNORING! " << endl;
+                AF_ERROR("COLLISION MESH \"%s\" AT IDX %d HAS LESS THAN 3 VERTICES. IGNORING! ", a_collisionMultiMesh->m_name.c_str(), idx);
             }
             else{
                 collisionShape = new btConvexHullShape((double*)(&mesh->m_vertices->m_localPos[0]), mesh->m_vertices->getNumElements(), sizeof(cVector3d));
@@ -521,8 +520,7 @@ btCompoundShape *afShapeUtils::createCollisionShape(cMultiMesh *a_collisionMulti
     }
 
     if (validChildShapeCount == 0){
-        cerr << "WARNING! COLLISION MESH \"" << a_collisionMultiMesh->m_name
-             << "\" HAS NO VALID SUBMESHES. USING EMPTY COLLISION SHAPE" << endl;
+        AF_WARN("COLLISION MESH \"%s\" HAS NO VALID SUBMESHES. USING EMPTY COLLISION SHAPE", a_collisionMultiMesh->m_name.c_str());
         btCollisionShape* emptyShape = new btEmptyShape();
         emptyShape->setMargin(a_margin);
         compoundCollisionShape->addChildShape(inverseInertialOffsetTransform, emptyShape);
@@ -609,9 +607,7 @@ bool afVisualUtils::createFromAttribs(afVisualAttributes *attribs, cMultiMesh *m
             mesh->setUseDisplayList(true);
         }
         else{
-            cerr << "WARNING! OBJECT "
-                 << obj_name
-                 << "'s mesh \"" << attribs->m_meshFilepath.c_str() << "\" not found\n";
+            AF_WARN("OBJECT %s's mesh \"%s\" not found", obj_name.c_str(), attribs->m_meshFilepath.c_str().c_str());
             return false;
         }
     }
@@ -675,7 +671,7 @@ int afComm::getMaxPublishFrequency(){
 ///
 void afComm::setMinPublishFrequency(int freq){
     if (freq > getMaxPublishFrequency()){
-        cerr << "ERROR! MIN PUBLISHING FREQUENCY CANNOT BE GREATER THAN MAX PUBLISHING FREQUENCY. IGNORING!" << endl;
+        AF_ERROR("MIN PUBLISHING FREQUENCY CANNOT BE GREATER THAN MAX PUBLISHING FREQUENCY. IGNORING!");
         return;
     }
     m_minPubFreq = freq;
@@ -688,7 +684,7 @@ void afComm::setMinPublishFrequency(int freq){
 ///
 void afComm::setMaxPublishFrequency(int freq){
     if (freq < getMinPublishFrequency()){
-        cerr << "ERROR! MAX PUBLISHING FREQUENCY CANNOT BE LOWER THAN MIN PUBLISHING FREQUENCY. IGNORING!" << endl;
+        AF_ERROR("MAX PUBLISHING FREQUENCY CANNOT BE LOWER THAN MIN PUBLISHING FREQUENCY. IGNORING!");
         return;
     }
     m_maxPubFreq = freq;
@@ -702,10 +698,10 @@ void afComm::setMaxPublishFrequency(int freq){
 void afComm::overrideMaxPublishingFrequency(int freq)
 {
     if (freq < s_minFreq){
-        cerr << "ERROR! MAX PUBLISHING FREQUENCY CANNOT BE LOWER THAN MIN PUBLISHING FREQUENCY. IGNORING!" << endl;
+        AF_ERROR("MAX PUBLISHING FREQUENCY CANNOT BE LOWER THAN MIN PUBLISHING FREQUENCY. IGNORING!");
         return;
     }
-    cerr << "INFO ! OVERRIDING MAX COMMUNICATION FREQUENCY TO: " << freq << endl;
+    AF_INFO("OVERRIDING MAX COMMUNICATION FREQUENCY TO: %d", freq);
     s_globalOverride = true;
     s_maxFreq = freq;
 }
@@ -718,10 +714,10 @@ void afComm::overrideMaxPublishingFrequency(int freq)
 void afComm::overrideMinPublishingFrequency(int freq)
 {
     if (freq > s_maxFreq){
-        cerr << "ERROR! MIN PUBLISHING FREQUENCY CANNOT BE GREATER THAN MAX PUBLISHING FREQUENCY. IGNORING!" << endl;
+        AF_ERROR("MIN PUBLISHING FREQUENCY CANNOT BE GREATER THAN MAX PUBLISHING FREQUENCY. IGNORING!");
         return;
     }
-    cerr << "INFO ! OVERRIDING MIN COMMUNICATION FREQUENCY TO: " << freq << endl;
+    AF_INFO("OVERRIDING MIN COMMUNICATION FREQUENCY TO: %d", freq);
     s_globalOverride = true;
     s_minFreq = freq;
 }
@@ -734,7 +730,7 @@ void afComm::overrideMinPublishingFrequency(int freq)
 void afComm::setGlobalNamespacePrefix(string a_global_namespace_prefix){
     s_global_namespace_prefix = a_global_namespace_prefix;
     if (!s_global_namespace_prefix.empty()){
-        cerr << " INFO! FORCE PREPENDING GLOBAL NAMESPACE PREFIX \"" << s_global_namespace_prefix << "\" \n" ;
+        AF_INFO(" FORCE PREPENDING GLOBAL NAMESPACE PREFIX \"%s\" ", s_global_namespace_prefix.c_str());
     }
 }
 
@@ -1000,7 +996,7 @@ string afIdentification::getTypeAsStr(){
         return "WORLD";
         break;
     default:
-        cerr << "ERROR! SHOULD NOT HAPPEN" << endl;
+        AF_ERROR("SHOULD NOT HAPPEN");
         return "";
         break;
     }
@@ -1714,7 +1710,7 @@ void afMeshObject::setShaderProgram(cShaderProgramPtr a_program)
         m_visualMesh->setShaderProgram(a_program);
     }
     else{
-        cerr << "ERROR! MESH FOR THIS VISUAL OBJECT HAS NOT BEEN INITIALIZED YET. CAN'T SET SHADER PROGRAM" << endl;
+        AF_ERROR("MESH FOR THIS VISUAL OBJECT HAS NOT BEEN INITIALIZED YET. CAN'T SET SHADER PROGRAM");
     }
 }
 
@@ -1724,8 +1720,7 @@ void afMeshObject::backupShaderProgram()
         m_shaderProgramBackup = m_visualMesh->getShaderProgram();
     }
     else{
-        cerr << "WARNING! A SHADER PROGRAM FOR " << m_visualMesh->m_name <<
-                " IS ALREADY BACKED UP. RESTORE THE SHADER PROGRAM FIRST" << endl;
+        AF_WARN("A SHADER PROGRAM FOR %s IS ALREADY BACKED UP. RESTORE THE SHADER PROGRAM FIRST", m_visualMesh->m_name.c_str());
     }
 }
 
@@ -1819,7 +1814,7 @@ bool afConstraintActuator::createFromAttribs(afConstraintActuatorAttributes *a_a
         m_parentBody = m_afWorld->getRigidBody(m_parentName + getGlobalRemapIdx());
 
         if (m_parentBody == nullptr){
-            cerr << "ERROR! ACTUATOR'S "<< m_parentName + remap_idx << " NOT FOUND, IGNORING ACTUATOR\n";
+            AF_ERROR("ACTUATOR'S %s NOT FOUND, IGNORING ACTUATOR", (m_parentName + remap_idx).c_str());
             return 0;
         }
     }
@@ -2140,7 +2135,7 @@ void afInertialObject::setGravity(const cVector3d &a_gravity)
 {
     if(m_bulletRigidBody){
         m_bulletRigidBody->setGravity(to_btVector(a_gravity));
-        cerr << "INFO! SETTING " << m_name << "'s GRAVITY TO: " << a_gravity.str() << endl;
+        AF_INFO("SETTING %s's GRAVITY TO: %s", m_name.c_str(), a_gravity.str().c_str());
     }
 }
 
@@ -2215,7 +2210,7 @@ btVector3 afInertialObject::computeInertialOffset(cMesh* mesh){
         }
     }
     else{
-        cerr << "ERROR! CANNOT COMPUTE INERTIAL OFFSET FROM EMPTY MESH: " << m_name << endl;
+        AF_ERROR("CANNOT COMPUTE INERTIAL OFFSET FROM EMPTY MESH: %s", m_name.c_str());
     }
     return btVector3(intertialOffset.x(), intertialOffset.y(), intertialOffset.z());
 }
@@ -2561,7 +2556,7 @@ void afRigidBody::updateDownwardHeirarchyForRemoval(){
 void afRigidBody::addChildBodyJointPair(afRigidBodyPtr a_childBody, afJointPtr a_jnt){
     //TODO: TEST THIS LOGIC RIGOROUSLY
     if (this == a_childBody){
-        cerr << "INFO, BODY \"" << m_name << "\": CANNOT HAVE ITSELF AS ITS CHILD" << endl;
+        AF_INFO("BODY \"%s\": CANNOT HAVE ITSELF AS ITS CHILD", m_name.c_str());
     }
     else{
         /////////////////////////////////////////////////////////////////////////////////////////////////
@@ -2643,9 +2638,7 @@ bool afRigidBody::createFromAttribs(afRigidBodyAttributes *a_attribs)
                                                                         a_attribs->m_collisionAttribs.m_meshShapeType);
         }
         else{
-            cerr << "WARNING! Body "
-                 << m_name
-                 << "'s mesh \"" << m_collisionMeshFilePath.c_str() << "\" not found\n";
+            AF_WARN("Body %s's mesh \"%s\" not found", m_name.c_str(), m_collisionMeshFilePath.c_str().c_str());
             return false;
         }
     }
@@ -2654,7 +2647,7 @@ bool afRigidBody::createFromAttribs(afRigidBodyAttributes *a_attribs)
         const vector<afPrimitiveShapeAttributes>& primitiveShapes =
                 a_attribs->m_collisionAttribs.m_primitiveShapes;
         if (primitiveShapes.empty()){
-            cerr << "ERROR! " << m_name << " HAS NO PRIMITIVE SHAPES FOR COLLISION" << endl;
+            AF_ERROR("%s HAS NO PRIMITIVE SHAPES FOR COLLISION", m_name.c_str());
             return false;
         }
         m_bulletCollisionShape = createPrimitiveCollisionShapes(
@@ -2666,7 +2659,7 @@ bool afRigidBody::createFromAttribs(afRigidBodyAttributes *a_attribs)
     else{
         // No valid collision. Must be an empty object
         m_bulletCollisionShape = new btEmptyShape();
-        cerr << "ERROR! " << m_name << " COLLISION TYPE NOT UNDERSTOOD" << endl;
+        AF_ERROR("%s COLLISION TYPE NOT UNDERSTOOD", m_name.c_str());
     }
 
     // The collision groups are sorted by integer indices. A group is an array of
@@ -2682,9 +2675,7 @@ bool afRigidBody::createFromAttribs(afRigidBodyAttributes *a_attribs)
             m_collisionGroups.push_back(group);
         }
         else{
-            cerr << "WARNING! Body "
-                 << m_name
-                 << "'s group number is \"" << group << "\" which should be between [0 - 999], ignoring\n";
+            AF_WARN("Body %s's group number is \"%u\" which should be between [0 - 999], ignoring", m_name.c_str(), group);
         }
     }
 
@@ -3030,8 +3021,7 @@ bool afSoftBody::createFromAttribs(afSoftBodyAttributes *a_attribs)
     {
         // If we can't find the visual mesh, we can proceed with
         // printing just an error and returning
-        cerr << "ERROR! Soft Body " << m_name
-             << "'s mesh " << a_attribs->m_visualAttribs.m_meshFilepath.c_str() << " not found\n";
+        AF_ERROR("Soft Body %s's mesh %s not found", m_name.c_str(), a_attribs->m_visualAttribs.m_meshFilepath.c_str().c_str());
         return 0;
     }
 
@@ -3046,8 +3036,7 @@ bool afSoftBody::createFromAttribs(afSoftBodyAttributes *a_attribs)
     }
     else
     {
-        cerr << "ERROR! Soft Body " << m_name
-             << "'s mesh " << a_attribs->m_collisionAttribs.m_meshFilepath.c_str() << " not found\n";
+        AF_ERROR("Soft Body %s's mesh %s not found", m_name.c_str(), a_attribs->m_collisionAttribs.m_meshFilepath.c_str().c_str());
         return 0;
     }
 
@@ -3119,16 +3108,16 @@ bool afSoftBody::createFromAttribs(afSoftBodyAttributes *a_attribs)
 
     uint aIdx = 0;
     for (uint i = 0 ; i < a_attribs->m_anchors.size() ; i++){
-        cerr << "INFO! FOR SOFTBODY " << getQualifiedName() << ", REQUESTED ANCHORS" << endl;
-        cerr << "\t Anchor Idx [" << aIdx++ << "] PARENT NAME: " << a_attribs->m_anchors[i].m_parentName << endl;
+        AF_INFO("FOR SOFTBODY %s, REQUESTED ANCHORS", getQualifiedName().c_str());
+        AF_ERROR("\t Anchor Idx [%d] PARENT NAME: %s", aIdx++, a_attribs->m_anchors[i].m_parentName.c_str());
         uint nIdx =0;
         for (uint j = 0 ; j < a_attribs->m_anchors[i].m_nodesWithOffsets.size() ; j++){
-            cerr << "\t\t Node Idx [" << nIdx++ << "] - NODE: " << a_attribs->m_anchors[i].m_nodesWithOffsets[j].first;
-            cerr << " | OFFSET: "; a_attribs->m_anchors[i].m_nodesWithOffsets[j].second.print();
+            AF_ERROR("\t\t Node Idx [%d] - NODE: %u", nIdx++, a_attribs->m_anchors[i].m_nodesWithOffsets[j].first);
+            AF_ERROR(" | OFFSET: "); a_attribs->m_anchors[i].m_nodesWithOffsets[j].second.print();
         }
         nIdx =0;
         for (uint j = 0 ; j < a_attribs->m_anchors[i].m_nodes.size() ; j++){
-            cerr << "\t\t Node Idx [" << nIdx++ << "] - NODE: " << a_attribs->m_anchors[i].m_nodes[j] << endl;
+            AF_ERROR("\t\t Node Idx [%d] - NODE: %u", nIdx++, a_attribs->m_anchors[i].m_nodes[j]);
         }
 
         afRigidBodyPtr anchorBody = nullptr;
@@ -3143,7 +3132,7 @@ bool afSoftBody::createFromAttribs(afSoftBodyAttributes *a_attribs)
                 if(anchorBody == nullptr){
                     anchorBody = m_afWorld->getRigidBody(anchorBodyName, true);
                     if (anchorBody == nullptr){
-                        cerr << "ERROR! SOFTBODY'S ANCHOR BODY "<< anchorBodyName << " NOT FOUND, IGNORING\n";
+                        AF_ERROR("SOFTBODY'S ANCHOR BODY %s NOT FOUND, IGNORING", anchorBodyName.c_str());
                         continue;
                     }
                 }
@@ -3170,12 +3159,10 @@ bool afSoftBody::createFromAttribs(afSoftBodyAttributes *a_attribs)
             m_afWorld->m_collisionGroups[group].push_back(this);
             m_collisionGroups.push_back(group);
              // Print the soft body name and group
-            cout << "SoftBody Name: " << m_name << ", Group: " << group << endl;
+            AF_INFO("SoftBody Name: %s, Group: %u", m_name.c_str(), group);
         }
         else{
-            cerr << "WARNING! Body "
-                    << m_name
-                    << "'s group number is \"" << group << "\" which should be between [0 - 999], ignoring\n";
+            AF_WARN("Body %s's group number is \"%u\" which should be between [0 - 999], ignoring", m_name.c_str(), group);
         }
     }
 
@@ -3250,7 +3237,7 @@ bool afSoftBody::cleanupMesh(cMultiMesh *multiMesh, std::vector<afVertexTree> &a
         }
         else{
             // THROW SOME ERROR
-            cerr << "ERROR! EXPERIMENTAL! CANNOT CLEAN UP MESH FOR SOFT-BDOY, PLEASE CHECK LOGIC" << endl;
+            AF_ERROR("EXPERIMENTAL! CANNOT CLEAN UP MESH FOR SOFT-BDOY, PLEASE CHECK LOGIC");
             delete reducedMesh;
             valid = false;
             break;
@@ -3425,7 +3412,7 @@ int afSoftBody::getCorrectNodeIndex(uint a_idx){
             return newIdx;
         }
         else{
-            cerr << "ERROR! CANNOT GET CORRECT INDEX" << endl;
+            AF_ERROR("CANNOT GET CORRECT INDEX");
             return -1; 
         }
     }
@@ -3438,9 +3425,7 @@ int afSoftBody::getCorrectNodeIndex(uint a_idx){
 bool afSoftBody::fixNode(uint a_node){
     int nodeIdx = getCorrectNodeIndex(a_node);
     if (nodeIdx >= 0){
-        cerr << "INFO! Fixing Softbody Node. Original Node Idx: " << nodeIdx
-                << " | Old Vertex/Node Idx:  " << a_node
-                << " | New Vertex/Node Idx: " << nodeIdx << endl;
+        AF_INFO("Fixing Softbody Node. Original Node Idx: %d | Old Vertex/Node Idx:  %u | New Vertex/Node Idx: %d", nodeIdx, a_node, nodeIdx);
         m_bulletSoftBody->setMass(nodeIdx, 0.0);
         return true;
     }
@@ -3591,7 +3576,7 @@ double afJointController::computeOutput(double process_val, double set_point, do
     // Clamp freq to 10 KHZ
     double dt = t[n] - t[n-1];
     if (dt <= m_min_dt){
-        cerr << "WARNING! JOINT CONTROLLER dt = " << dt << " Sec. Clamping to " << m_min_dt << " Sec." << endl;
+        AF_WARN("JOINT CONTROLLER dt = %f Sec. Clamping to %f Sec.", dt, m_min_dt);
         dt = m_min_dt;
     }
     de[n] = (e[n] - e[n-1]) / dt;
@@ -3664,12 +3649,12 @@ bool afJoint::createFromAttribs(afJointAttributes *a_attribs)
     m_afChildBody = findConnectingBody(m_childName);
 
     if (m_afParentBody == nullptr){
-        cerr <<"ERROR! JOINT: \"" << m_name << "\'s\" PARENT BODY \"" << m_parentName <<"\" NOT FOUND" << endl;
+        AF_ERROR("JOINT: \"%s\'s\" PARENT BODY \"%s\" NOT FOUND", m_name.c_str(), m_parentName.c_str());
         return 0;
     }
 
     if (m_afChildBody == nullptr){
-        cerr <<"ERROR! JOINT: \"" << m_name << "\'s\" CHILD BODY \"" << m_childName << "\" NOT FOUND" << endl;
+        AF_ERROR("JOINT: \"%s\'s\" CHILD BODY \"%s\" NOT FOUND", m_name.c_str(), m_childName.c_str());
         return 0;
     }
 
@@ -3904,7 +3889,7 @@ afRigidBodyPtr afJoint::findConnectingBody(string body_name){
                 if (connectingBody != nullptr && !(strcmp(connectingBody->m_name.c_str(), "world") == 0)
                         && !(strcmp(connectingBody->m_name.c_str(), "World") == 0)
                         && !(strcmp(connectingBody->m_name.c_str(), "WORLD") == 0)){
-                                cerr <<"INFO! JOINT: \"" << m_name << "\'s\" PARENT/CHILD BODY \"" << body_name << "\" FOUND IN ANOTHER ADF," << endl;
+                                AF_INFO("JOINT: \"%s\'s\" PARENT/CHILD BODY \"%s\" FOUND IN ANOTHER ADF,", m_name.c_str(), body_name.c_str());
                 }
             }
         }
@@ -3997,7 +3982,7 @@ void afJoint::commandPosition(double &position_cmd){
         }
     }
     else{
-        cerr << "WARNING, MOTOR NOT ENABLED FOR JOINT: " << m_name << endl;
+        AF_WARN("MOTOR NOT ENABLED FOR JOINT: %s", m_name.c_str());
     }
 }
 
@@ -4240,7 +4225,7 @@ bool afRayTracerSensor::createFromAttribs(afRayTracerSensorAttributes *a_attribs
     m_range = a_attribs->m_range;
 
     if (m_range < 0.0){
-        cerr << "ERROR! SENSOR RANGE CANNOT BE NEGATIVE" << endl;
+        AF_ERROR("SENSOR RANGE CANNOT BE NEGATIVE");
         return 0;
     }
 
@@ -4260,7 +4245,7 @@ bool afRayTracerSensor::createFromAttribs(afRayTracerSensorAttributes *a_attribs
     if(m_parentBody == nullptr){
         m_parentBody = m_afWorld->getRigidBody(m_parentName + getGlobalRemapIdx());
         if (m_parentBody == nullptr){
-            cerr << "ERROR! SENSOR'S "<< m_parentName + remap_idx << " NOT FOUND, IGNORING SENSOR\n";
+            AF_ERROR("SENSOR'S %s NOT FOUND, IGNORING SENSOR", (m_parentName + remap_idx).c_str());
             return 0;
         }
     }
@@ -4284,8 +4269,7 @@ bool afRayTracerSensor::createFromAttribs(afRayTracerSensorAttributes *a_attribs
             result = true;
         }
         else{
-            cerr << "ERROR! BODY \"" << m_name << "\'s\" RESISTIVE MESH " <<
-                    a_attribs->m_contourMeshFilepath.c_str() << " NOT FOUND. IGNORING\n";
+            AF_ERROR("BODY \"%s\'s\" RESISTIVE MESH %s NOT FOUND. IGNORING", m_name.c_str(), a_attribs->m_contourMeshFilepath.c_str().c_str());
             result = false;
         }
         break;
@@ -4563,15 +4547,13 @@ void afResistanceSensor::update(double dt){
                 double depthFractionLast = m_rayTracerResults[i].m_depthFraction;
 
                 if (m_rayTracerResults[i].m_depthFraction < 0 || m_rayTracerResults[i].m_depthFraction > 1){
-                    cerr << "LOGIC ERROR! "<< m_name <<" Depth Fraction is " << m_rayTracerResults[i].m_depthFraction <<
-                            ". It should be between [0-1]" << endl;
+                    AF_ERROR("LOGIC ERROR! %s Depth Fraction is %f. It should be between [0-1]", m_name.c_str(), m_rayTracerResults[i].m_depthFraction);
                     cVector3d rayF, rayT, Pc_a;
                     rayF << m_raysAttribs[i].m_rayFromLocal;
                     rayT << m_raysAttribs[i].m_rayToLocal;
                     Pc_a << P_cINa;
-                    cerr << "Ray Start: "<< rayF <<"\nRay End: " << rayT <<
-                            "\nSensed Point: " << Pc_a << endl;
-                    cerr << "----------\n";
+                    AF_ERROR("Ray Start: %f %f %f\nRay End: %f %f %f\nSensed Point: %f %f %f", rayF.x(), rayF.y(), rayF.z(), rayT.x(), rayT.y(), rayT.z(), Pc_a.x(), Pc_a.y(), Pc_a.z());
+                    AF_ERROR("----------");
                     m_rayTracerResults[i].m_depthFraction = 0;
                 }
 
@@ -4597,7 +4579,7 @@ void afResistanceSensor::update(double dt){
                     }
                     double errorMag = errorDir.dot(error);
                     if (errorMag < 0.0){
-                        cerr << errorMag << endl;
+                        AF_ERROR("%f", errorMag);
                     }
 
                     btVector3 tangentialError = errorMag * errorDir;
@@ -4761,8 +4743,7 @@ void afObjectManager::resolveObjectsMissingParents(afBaseObjectPtr a_newObject)
                 }
                 else{
                     if (needParenting->m_parentName.compare(a_newObject->getQualifiedIdentifier()) != 0){
-                        cerr << "WARNING! Required parent name of "<< needParenting->getQualifiedName() << " set as " <<
-                                needParenting->m_parentName << ". Parenting to closest match " << a_newObject->getQualifiedIdentifier() << endl;
+                        AF_WARN("Required parent name of %s set as %s. Parenting to closest match %s", needParenting->getQualifiedName().c_str(), needParenting->m_parentName.c_str(), a_newObject->getQualifiedIdentifier().c_str());
                     }
                     a_newObject->addChildObject((*it));
                 }
@@ -4785,7 +4766,7 @@ void afObjectManager::resolveObjectsMissingParents(afBaseObjectPtr a_newObject)
 ///
 bool afObjectManager::addBaseObject(afBaseObjectPtr a_obj, string a_name){
     if (a_obj->getType() == afType::INVALID){
-        cerr << "ERROR! CANNOT ADD OBJECT TO WORLD WITH OBJECT_TYPE AS INVALID " << endl;
+        AF_ERROR("CANNOT ADD OBJECT TO WORLD WITH OBJECT_TYPE AS INVALID ");
         return false;
     }
     (m_childrenObjectsMap[a_obj->getType()])[a_name] = a_obj;
@@ -4826,20 +4807,20 @@ afBaseObjectPtr afObjectManager::getBaseObject(string a_name, afBaseObjectMap* o
         return objHandle;
     }
     else if(matching_obj_count > 1 && !suppress_warning){
-        cerr << "WARNING! MULTIPLE OBJECTS WITH SUB-STRING: \"" << a_name << "\" FOUND. PLEASE SPECIFY FURTHER\n";
+        AF_WARN("MULTIPLE OBJECTS WITH SUB-STRING: \"%s\" FOUND. PLEASE SPECIFY FURTHER", a_name.c_str());
         for (int i = 0 ; i < matching_obj_names.size() ; i++){
-            cerr << "\t" << i << ") " << matching_obj_names[i] << endl;
+            AF_ERROR("\t%d) %s", i, matching_obj_names[i].c_str());
         }
         return nullptr;
     }
     else{
         if (!suppress_warning){
-            cerr << "WARNING! CAN'T FIND ANY OBJECTS NAMED: \"" << a_name << "\" IN GLOBAL MAP \n";
+            AF_WARN("CAN'T FIND ANY OBJECTS NAMED: \"%s\" IN GLOBAL MAP ", a_name.c_str());
 
-            cerr <<"Existing OBJECTS in Map: " << objMap->size() << endl;
+            AF_ERROR("Existing OBJECTS in Map: %zu", objMap->size());
             afBaseObjectMap::iterator oIt = objMap->begin();
             for (; oIt != objMap->end() ; ++oIt){
-                cerr << oIt->first << endl;
+                AF_ERROR("%s", oIt->first.c_str());
             }
         }
         return nullptr;
@@ -4908,11 +4889,11 @@ afRigidBodyPtr afObjectManager::getRigidBody(btRigidBody* a_body, bool suppress_
     afRigidBodyPtr rBody = nullptr;
     if (a_body->getUserPointer() == nullptr){
         if (!suppress_warning){
-            cerr << "WARNING! CAN'T FIND ANY AF RIGID BODY BOUND TO BULLET RIGID BODY: \"" << a_body << "\"\n";
-            cerr <<"Existing Bodies in Map: " << getRigidBodyMap()->size() << endl;
+            AF_WARN("CAN'T FIND ANY AF RIGID BODY BOUND TO BULLET RIGID BODY: \"%p\"", (void*)a_body);
+            AF_ERROR("Existing Bodies in Map: %zu", getRigidBodyMap()->size());
             afBaseObjectMap::iterator rbIt = getRigidBodyMap()->begin();
             for (; rbIt != getRigidBodyMap()->end() ; ++rbIt){
-                cerr << rbIt->first << endl;
+                AF_ERROR("%s", rbIt->first.c_str());
             }
         }
     }
@@ -4965,7 +4946,7 @@ afRigidBodyPtr afObjectManager::getRootRigidBody(afRigidBodyPtr a_bodyPtr){
     }
 
     if (rootParents > 1){
-        cerr << "WARNING! " << rootParents << " ROOT PARENTS FOUND, RETURNING THE LAST ONE\n";
+        AF_WARN("%zu ROOT PARENTS FOUND, RETURNING THE LAST ONE", rootParents);
     }
 
     return rootParentBody;
@@ -5025,11 +5006,11 @@ afSoftBodyPtr afObjectManager::getSoftBody(btSoftBody* a_body, bool suppress_war
     afSoftBodyPtr sBody = nullptr;
     if (a_body->getUserPointer() == nullptr){
         if (!suppress_warning){
-            cerr << "WARNING! CAN'T FIND ANY AF SOFT BODY BOUND TO BULLET SOFT BODY: \"" << a_body << "\"\n";
-            cerr << "Existing Bodies in Map: " << getSoftBodyMap()->size() << endl;
+            AF_WARN("CAN'T FIND ANY AF SOFT BODY BOUND TO BULLET SOFT BODY: \"%p\"", (void*)a_body);
+            AF_ERROR("Existing Bodies in Map: %zu", getSoftBodyMap()->size());
             afBaseObjectMap::iterator rbIt = getSoftBodyMap()->begin();
             for (; rbIt != getSoftBodyMap()->end() ; ++rbIt){
-                cerr << rbIt->first << endl;
+                AF_ERROR("%s", rbIt->first.c_str());
             }
         }
     }
@@ -5062,11 +5043,11 @@ afGhostObjectPtr afObjectManager::getGhostObject(btGhostObject *a_body, bool sup
     afGhostObjectPtr ghostObj = nullptr;
     if (a_body->getUserPointer() == nullptr){
         if (!suppress_warning){
-            cerr << "WARNING! CAN'T FIND ANY AF GHOST OBJECT BOUND TO BULLET GHOST OBJECT: \"" << a_body << "\"\n";
-            cerr << "Existing Bodies in Map: " << getGhostObjectMap()->size() << endl;
+            AF_WARN("CAN'T FIND ANY AF GHOST OBJECT BOUND TO BULLET GHOST OBJECT: \"%p\"", (void*)a_body);
+            AF_ERROR("Existing Bodies in Map: %zu", getGhostObjectMap()->size());
             afBaseObjectMap::iterator rbIt = getGhostObjectMap()->begin();
             for (; rbIt != getGhostObjectMap()->end() ; ++rbIt){
-                cerr << rbIt->first << endl;
+                AF_ERROR("%s", rbIt->first.c_str());
             }
         }
     }
@@ -5093,9 +5074,9 @@ afBaseObjectPtr afObjectManager::getBaseObject(string a_name, bool suppress_warn
     }
 
 //    if (!suppress_warning){
-        cerr << "WARNING! MULTIPLE OBJECTS WITH SUB-STRING: \"" << a_name << "\" FOUND. PLEASE SPECIFY FURTHER\n";
+        AF_WARN("MULTIPLE OBJECTS WITH SUB-STRING: \"%s\" FOUND. PLEASE SPECIFY FURTHER", a_name.c_str());
         for (int i = 0 ; i < foundObjs.size() ; i++){
-            cerr << "\t" << i << ") " << foundObjs[i]->getQualifiedIdentifier() << ", Object Type " << foundObjs[i]->getTypeAsStr() << endl;
+            AF_ERROR("\t%d) %s, Object Type %s", i, foundObjs[i]->getQualifiedIdentifier().c_str(), foundObjs[i]->getTypeAsStr().c_str());
         }
         return nullptr;
 //    }
@@ -5313,7 +5294,7 @@ string afObjectManager::addBaseObject(afBaseObjectPtr a_obj)
         remaped_name = addPointCloud((afPointCloudPtr)a_obj);
         break;
     default:
-        cerr << "ERROR! OBJECT " << a_obj->getQualifiedIdentifier() << "'s TYPE HAS NOT BEEN IMPLEMENTED IN OBJECT MANAGER YET!" << endl;
+        AF_ERROR("OBJECT %s's TYPE HAS NOT BEEN IMPLEMENTED IN OBJECT MANAGER YET!", a_obj->getQualifiedIdentifier().c_str());
         break;
     }
 
@@ -5433,20 +5414,20 @@ afModelPtr afModelManager::getModel(string a_name, bool suppress_warning){
         return objHandle;
     }
     else if(matching_obj_count > 1){
-        cerr << "WARNING! MULTIPLE MODELS WITH SUB-STRING: \"" << a_name << "\" FOUND. PLEASE SPECIFY FURTHER\n";
+        AF_WARN("MULTIPLE MODELS WITH SUB-STRING: \"%s\" FOUND. PLEASE SPECIFY FURTHER", a_name.c_str());
         for (int i = 0 ; i < matching_models_names.size() ; i++){
-            cerr << "\t" << i << ") " << matching_models_names[i] << endl;
+            AF_ERROR("\t%d) %s", i, matching_models_names[i].c_str());
         }
         return nullptr;
     }
     else{
         if (!suppress_warning){
-            cerr << "WARNING! CAN'T FIND ANY MODELS NAMED: \"" << a_name << "\" IN GLOBAL MAP \n";
+            AF_WARN("CAN'T FIND ANY MODELS NAMED: \"%s\" IN GLOBAL MAP ", a_name.c_str());
 
-            cerr <<"Existing MODELS in Map: " << modelsMap->size() << endl;
+            AF_ERROR("Existing MODELS in Map: %zu", modelsMap->size());
             afModelMap::iterator oIt = modelsMap->begin();
             for (; oIt != modelsMap->end() ; ++oIt){
-                cerr << oIt->first << endl;
+                AF_ERROR("%s", oIt->first.c_str());
             }
         }
         return nullptr;
@@ -5743,7 +5724,7 @@ bool afWorld::loadCommunicationPlugin()
 /// \brief afWorld::resetCameras
 ///
 void afWorld::resetCameras(){
-    cerr << "INFO! RESETTING ALL CAMERAS IN THE WORLD " << endl;
+    AF_INFO("RESETTING ALL CAMERAS IN THE WORLD ");
     afBaseObjectMap::iterator camIt;
     for (camIt = getCameraMap()->begin() ; camIt != getCameraMap()->end() ; ++camIt){
         camIt->second->reset();
@@ -5757,7 +5738,7 @@ void afWorld::resetCameras(){
 /// \param reset_time
 ///
 void afWorld::resetDynamicBodies(){
-    cerr << "INFO! RESETTING ALL BODIES IN THE WORLD " << endl;
+    AF_INFO("RESETTING ALL BODIES IN THE WORLD ");
     afBaseObjectMap::iterator rbIt;
     for (rbIt = getRigidBodyMap()->begin() ; rbIt != getRigidBodyMap()->end() ; ++rbIt){
         rbIt->second->reset();
@@ -5770,7 +5751,7 @@ void afWorld::resetDynamicBodies(){
 /// \brief afWorld::reset
 ///
 void afWorld::reset(){
-    cerr << "INFO! RESETTING WORLD" << endl;
+    AF_INFO("RESETTING WORLD");
     pausePhysics(true);
     for (afModelMap::iterator mIt = m_modelsMap.begin() ; mIt != m_modelsMap.end() ; ++mIt){
         (mIt->second)->reset();
@@ -6352,7 +6333,7 @@ void afWorld::loadSkyBox(){
                 shaderProgram = afShaderUtils::createFromAttribs(&m_skyBoxAttribs.m_shaderAttribs, getQualifiedName(), "SKYBOX_SHADERS");
             }
             else{
-                cerr << "INFO! USING INTERNALLY DEFINED SKYBOX SHADERS" << endl;
+                AF_INFO("USING INTERNALLY DEFINED SKYBOX SHADERS");
                 shaderProgram = cShaderProgram::create(AF_SKYBOX_VTX, AF_SKYBOX_FRAG);
             }
             if (shaderProgram->linkProgram()){
@@ -6365,12 +6346,12 @@ void afWorld::loadSkyBox(){
 
             }
             else{
-                cerr << "ERROR! FOR SKYBOX FAILED TO LOAD SHADERS" << endl;
+                AF_ERROR("FOR SKYBOX FAILED TO LOAD SHADERS");
                 delete m_skyBoxMesh;
             }
         }
         else{
-            cerr << "CAN'T LOAD SKY BOX IMAGES, IGNORING\n";
+            AF_ERROR("CAN'T LOAD SKY BOX IMAGES, IGNORING");
         }
     }
 }
@@ -6478,7 +6459,7 @@ bool afWorld::pickBody(const cVector3d &rayFromWorld, const cVector3d &rayToWorl
             if (body){
                 m_pickedRigidBody = getRigidBody(body, true);
                 if (m_pickedRigidBody){
-                    cerr << "User picked AF rigid body: " << m_pickedRigidBody->m_name << endl;
+                    AF_INFO("User picked AF rigid body: %s", m_pickedRigidBody->m_name.c_str());
                     m_pickedBulletRigidBody = body;
                     m_pickedRigidBody->m_visualMesh->backupMaterialColors(true);
                     m_pickedRigidBody->m_visualMesh->setMaterial(m_pickColor);
@@ -6879,10 +6860,10 @@ bool afCamera::createFromAttribs(afCameraAttributes *a_attribs)
                                         a_attribs->m_nearPlane,
                                         a_attribs->m_farPlane);
 
-        cerr << "INFO! USING CAMERA INTRINSICS FOR " << getQualifiedName() << endl;
-        cerr << "\t Focal Length(x, y): (" << a_attribs->m_intrinsics.m_fx << ", " << a_attribs->m_intrinsics.m_fy << ")" << endl;
-        cerr << "\t Principal Offset (x, y): (" << a_attribs->m_intrinsics.m_cx << ", " << a_attribs->m_intrinsics.m_cy << ")" << endl;
-        cerr << "\t Shear: " << a_attribs->m_intrinsics.m_s << endl;
+        AF_INFO("USING CAMERA INTRINSICS FOR %s", getQualifiedName().c_str());
+        AF_INFO("\t Focal Length(x, y): (%f, %f)", a_attribs->m_intrinsics.m_fx, a_attribs->m_intrinsics.m_fy);
+        AF_INFO("\t Principal Offset (x, y): (%f, %f)", a_attribs->m_intrinsics.m_cx, a_attribs->m_intrinsics.m_cy);
+        AF_INFO("\t Shear: %f", a_attribs->m_intrinsics.m_s);
     }
     else if (a_attribs->m_useCustomProjectionMatrix){
         getInternalCamera()->m_useCustomProjectionMatrix = true;
@@ -6893,13 +6874,13 @@ bool afCamera::createFromAttribs(afCameraAttributes *a_attribs)
             }
         }
 
-        cerr << "INFO! USING CUSTOM PROJECT MATRIX FOR CAMERA: " << getQualifiedName() << endl;
+        AF_INFO("USING CUSTOM PROJECT MATRIX FOR CAMERA: %s", getQualifiedName().c_str());
         for (int r = 0 ; r < rows ; r++){
-            cerr << "\t[";
+            AF_INFO("\t[");
             for (int c = 0 ; c < cols ; c++){
-                cerr << a_attribs->m_projectionMatrix[r][c] << " ";
+                AF_INFO("%f ", a_attribs->m_projectionMatrix[r][c]);
             }
-            cerr << "\t]" << endl;
+            AF_INFO("\t]");
         }
 
     }
@@ -7003,8 +6984,7 @@ bool afCamera::createWindow()
     }
 
     if (m_monitorNumber < 0 || m_monitorNumber >= m_numMonitors){
-        cerr << "INFO! CAMERA \"" << m_name << "\" MONITOR NUMBER \"" << m_monitorNumber
-             << "\" IS NOT IN RANGE OF AVAILABLE MONITORS \""<< m_numMonitors <<"\", USING DEFAULT" << endl;
+        AF_INFO("CAMERA \"%s\" MONITOR NUMBER \"%d\" IS NOT IN RANGE OF AVAILABLE MONITORS \"%d\", USING DEFAULT", m_name.c_str(), m_monitorNumber, m_numMonitors);
         if (s_cameraIdx < m_numMonitors){
             m_monitorNumber = s_cameraIdx;
         }
@@ -7029,8 +7009,7 @@ bool afCamera::createWindow()
     }
 
     if (getVisibleFlag() == false){
-        cerr << "INFO! CAMERA \"" << m_name << "\" SET TO INVISIBLE. THEREFORE IT IS ONLY VIEWABLE"
-                                               " VIA ITS IMAGE / DEPTH TOPICS IF THOSE ARE SET TO TRUE" << endl;
+        AF_INFO("CAMERA \"%s\" SET TO INVISIBLE. THEREFORE IT IS ONLY VIEWABLE VIA ITS IMAGE / DEPTH TOPICS IF THOSE ARE SET TO TRUE", m_name.c_str());
         glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
     }
     else{
@@ -7053,7 +7032,7 @@ bool afCamera::createWindow()
 
     if (!m_window)
     {
-        cerr << "ERROR! FAILED TO CREATE OPENGL WINDOW" << endl;
+        AF_ERROR("FAILED TO CREATE OPENGL WINDOW");
         cSleepMs(1000);
         glfwTerminate();
         return 0;
@@ -7075,7 +7054,7 @@ bool afCamera::createWindow()
 #ifdef GLEW_VERSION
     if (glewInit() != GLEW_OK)
     {
-        cerr << "ERROR! FAILED TO INITIALIZE GLEW LIBRARY" << endl;
+        AF_ERROR("FAILED TO INITIALIZE GLEW LIBRARY");
         glfwTerminate();
         return 0;
     }
@@ -7090,7 +7069,7 @@ bool afCamera::assignWindowCallbacks(afCameraWindowCallBacks *a_callbacks)
 {
     if (!m_window)
     {
-        cout << "ERROR! FAILED TO CREATE OPENGL WINDOW" << endl;
+        AF_ERROR("FAILED TO CREATE OPENGL WINDOW");
         cSleepMs(1000);
         glfwTerminate();
         return 0;
@@ -7640,7 +7619,7 @@ void afCamera::enableDepthPublishing(afImageResolutionAttribs* imageAttribs, afN
         shaderProgram = afShaderUtils::createFromAttribs(depthComputeShaderAttribs, getQualifiedName(), "DEPTH_COMPUTE");
     }
     else{
-        cerr << "INFO! USING INTERNALLY DEFINED DEPTH_COMPUTE SHADERS" << endl;
+        AF_INFO("USING INTERNALLY DEFINED DEPTH_COMPUTE SHADERS");
         shaderProgram = cShaderProgram::create(AF_DEPTH_COMPUTE_VTX, AF_DEPTH_COMPUTE_FRAG);
     }
 
@@ -7653,7 +7632,7 @@ void afCamera::enableDepthPublishing(afImageResolutionAttribs* imageAttribs, afN
         m_publishDepth = true;
     }
     else{
-        cerr << "ERROR! FOR DEPTH_TO_PC2 FAILED TO COMPILE/LINK SHADER FILES: " << endl;
+        AF_ERROR("FOR DEPTH_TO_PC2 FAILED TO COMPILE/LINK SHADER FILES: ");
         m_publishDepth = false;
     }
 }
@@ -8367,8 +8346,7 @@ bool afVehicle::createFromAttribs(afVehicleAttributes *a_attribs)
             }
             else{
                 m_wheels[i].m_wheelRepresentationType = afWheelRepresentationType::INVALID;
-                cerr << "ERROR! UNABLE TO FIND WHEEL IDX " << i << " MESH NAMED \"" << meshFilepath << "\" FOR VEHICLE \""
-                     << m_name << "\", SKIPPING WHEEL!" << endl;
+                AF_ERROR("UNABLE TO FIND WHEEL IDX %d MESH NAMED \"%s\" FOR VEHICLE \"%s\", SKIPPING WHEEL!", i, meshFilepath.c_str(), m_name.c_str());
                 continue;
             }
             break;
@@ -8388,8 +8366,7 @@ bool afVehicle::createFromAttribs(afVehicleAttributes *a_attribs)
             }
             else{
                 m_wheels[i].m_wheelRepresentationType = afWheelRepresentationType::INVALID;
-                cerr << "ERROR! UNABLE TO FIND WHEEL IDX " << i << " BODY NAMED \"" << rbName << "\" FOR VEHICLE \""
-                     << m_name << "\", SKIPPING WHEEL!" << endl;
+                AF_ERROR("UNABLE TO FIND WHEEL IDX %d BODY NAMED \"%s\" FOR VEHICLE \"%s\", SKIPPING WHEEL!", i, rbName.c_str(), m_name.c_str());
                 continue;
             }
             break;
@@ -8398,8 +8375,7 @@ bool afVehicle::createFromAttribs(afVehicleAttributes *a_attribs)
 
         default:{
             m_wheels[i].m_wheelRepresentationType = afWheelRepresentationType::INVALID;
-            cerr << "ERROR! UNABLE TO FIND \"MESH\" OR \"BODY\" FIELD FOR WHEEL OF VEHICLE \""
-                 << m_name << "\", SKIPPING WHEEL!" << endl;
+            AF_ERROR("UNABLE TO FIND \"MESH\" OR \"BODY\" FIELD FOR WHEEL OF VEHICLE \"%s\", SKIPPING WHEEL!", m_name.c_str());
             continue;
         }
         };
@@ -8710,9 +8686,7 @@ bool afGhostObject::createFromAttribs(afGhostObjectAttributes *a_attribs)
                                                                         a_attribs->m_collisionAttribs.m_meshShapeType);
         }
         else{
-            cerr << "WARNING! Body "
-                 << m_name
-                 << "'s mesh \"" << m_collisionMeshFilePath.c_str() << "\" not found\n";
+            AF_WARN("Body %s's mesh \"%s\" not found", m_name.c_str(), m_collisionMeshFilePath.c_str().c_str());
             return false;
         }
     }
@@ -8721,7 +8695,7 @@ bool afGhostObject::createFromAttribs(afGhostObjectAttributes *a_attribs)
         const vector<afPrimitiveShapeAttributes>& primitiveShapes =
                 a_attribs->m_collisionAttribs.m_primitiveShapes;
         if (primitiveShapes.empty()){
-            cerr << "ERROR! " << m_name << " HAS NO PRIMITIVE SHAPES FOR COLLISION" << endl;
+            AF_ERROR("%s HAS NO PRIMITIVE SHAPES FOR COLLISION", m_name.c_str());
             return false;
         }
         m_bulletCollisionShape = createPrimitiveCollisionShapes(
@@ -8756,9 +8730,7 @@ bool afGhostObject::createFromAttribs(afGhostObjectAttributes *a_attribs)
                 m_collisionGroups.push_back(group);
             }
             else{
-                cerr << "WARNING! Ghost's "
-                     << m_name
-                     << "'s group number is \"" << group << "\" which should be between [0 - 999], ignoring\n";
+                AF_WARN("Ghost's %s's group number is \"%u\" which should be between [0 - 999], ignoring", m_name.c_str(), group);
             }
         }
         valid = true;
@@ -8797,12 +8769,10 @@ cShaderProgramPtr afShaderUtils::createFromAttribs(afShaderAttributes *attribs, 
         if (!vtxShaderSrc.empty()){
             vtxShaderPtr->loadSourceCode(vtxShaderSrc);
             if (!vtxShaderPtr->compile()){
-                    cerr << "ERROR! FOR OBJECT: "<< objName << ", FAILED TO COMPILE VERTEX SHADER TYPE " << type << " FROM FILE: " <<
-                            "\n \t VERTEX: " << attribs->m_vtxFilepath.c_str() << endl;
+                    AF_ERROR("FOR OBJECT: %s, FAILED TO COMPILE VERTEX SHADER TYPE %s FROM FILE: \n \t VERTEX: %s", objName.c_str(), type.c_str(), attribs->m_vtxFilepath.c_str().c_str());
             }
             else{
-                cerr << "INFO! FOR OBJECT: "<< objName << ", SUCCESSFULLY COMPILED VERTEX SHADER TYPE " << type << " FROM FILE: " <<
-                        "\n \t VERTEX: " << attribs->m_vtxFilepath.c_str() << endl;
+                AF_INFO("FOR OBJECT: %s, SUCCESSFULLY COMPILED VERTEX SHADER TYPE %s FROM FILE: \n \t VERTEX: %s", objName.c_str(), type.c_str(), attribs->m_vtxFilepath.c_str().c_str());
                 shaderProgram->attachShader(vtxShaderPtr);
             }
         }
@@ -8812,12 +8782,10 @@ cShaderProgramPtr afShaderUtils::createFromAttribs(afShaderAttributes *attribs, 
         if (!fragShaderSrc.empty()){
             fragShaderPtr->loadSourceCode(fragShaderSrc);
             if (!fragShaderPtr->compile()){
-                    cerr << "ERROR! FOR OBJECT: "<< objName << ", FAILED TO COMPILE FRAGMENT SHADER TYPE " << type << " FROM FILE: " <<
-                            "\n \t FRAGMENT: " << attribs->m_fragFilepath.c_str() << endl;
+                    AF_ERROR("FOR OBJECT: %s, FAILED TO COMPILE FRAGMENT SHADER TYPE %s FROM FILE: \n \t FRAGMENT: %s", objName.c_str(), type.c_str(), attribs->m_fragFilepath.c_str().c_str());
             }
             else{
-                cerr << "INFO! FOR OBJECT: "<< objName << ", SUCCESSFULLY COMPILED FRAGMENT SHADER TYPE " << type << " FROM FILE: " <<
-                        "\n \t FRAGMENT: " << attribs->m_fragFilepath.c_str() << endl;
+                AF_INFO("FOR OBJECT: %s, SUCCESSFULLY COMPILED FRAGMENT SHADER TYPE %s FROM FILE: \n \t FRAGMENT: %s", objName.c_str(), type.c_str(), attribs->m_fragFilepath.c_str().c_str());
                 shaderProgram->attachShader(fragShaderPtr);
             }
         }
@@ -8827,12 +8795,10 @@ cShaderProgramPtr afShaderUtils::createFromAttribs(afShaderAttributes *attribs, 
         if (!geoShaderSrc.empty()){
             geoShaderPtr->loadSourceCode(geoShaderSrc);
             if (!geoShaderPtr->compile()){
-                    cerr << "ERROR! FOR OBJECT: "<< objName << ", FAILED TO COMPILE GEOMETRY SHADER TYPE " << type << " FROM FILE: " <<
-                            "\n \t GEOMETRY: " << attribs->m_geoFilepath.c_str() << endl;
+                    AF_ERROR("FOR OBJECT: %s, FAILED TO COMPILE GEOMETRY SHADER TYPE %s FROM FILE: \n \t GEOMETRY: %s", objName.c_str(), type.c_str(), attribs->m_geoFilepath.c_str().c_str());
                 }
                 else{
-                    cerr << "INFO! FOR OBJECT: "<< objName << ", SUCCESSFULLY COMPILED GEOMETRY SHADER TYPE " << type << " FROM FILE: " <<
-                            "\n \t GEOMETRY: " << attribs->m_geoFilepath.c_str() << endl;
+                    AF_INFO("FOR OBJECT: %s, SUCCESSFULLY COMPILED GEOMETRY SHADER TYPE %s FROM FILE: \n \t GEOMETRY: %s", objName.c_str(), type.c_str(), attribs->m_geoFilepath.c_str().c_str());
                     shaderProgram->attachShader(geoShaderPtr);
                     
                     // Set geometry shader input types
@@ -8853,8 +8819,7 @@ cShaderProgramPtr afShaderUtils::createFromAttribs(afShaderAttributes *attribs, 
                     }
                     else{
                         shaderProgram->setGeometryInputType(GL_TRIANGLES);
-                        cerr << "WARNING! FOR OBJECT: "<< objName << ", GEOMETRY INPUT TYPE " << attribs->m_geometryInputType <<
-                                " NOT RECOGNIZED, DEFAULTING TO \"triangles\"" << endl;
+                        AF_WARN("FOR OBJECT: %s, GEOMETRY INPUT TYPE %s NOT RECOGNIZED, DEFAULTING TO \"triangles\"", objName.c_str(), attribs->m_geometryInputType.c_str());
                     }
                     
                     // Set geometry shader output types
@@ -8868,8 +8833,7 @@ cShaderProgramPtr afShaderUtils::createFromAttribs(afShaderAttributes *attribs, 
                         shaderProgram->setGeometryOutputType(GL_TRIANGLE_STRIP);
                     }
                     else{
-                        cerr << "WARNING! FOR OBJECT: "<< objName << ", GEOMETRY OUTPUT TYPE " << attribs->m_geometryOutputType <<
-                                " NOT RECOGNIZED, DEFAULTING TO \"triangle_strip\"" << endl;
+                        AF_WARN("FOR OBJECT: %s, GEOMETRY OUTPUT TYPE %s NOT RECOGNIZED, DEFAULTING TO \"triangle_strip\"", objName.c_str(), attribs->m_geometryOutputType.c_str());
                         shaderProgram->setGeometryOutputType(GL_TRIANGLE_STRIP);
                     }
                     
@@ -8879,10 +8843,10 @@ cShaderProgramPtr afShaderUtils::createFromAttribs(afShaderAttributes *attribs, 
         }
 
         if (shaderProgram->linkProgram()){
-            cerr << "INFO! SUCCESSFULLY LINKING SHADERS FOR OBJECT: " << objName << endl;
+            AF_INFO("SUCCESSFULLY LINKING SHADERS FOR OBJECT: %s", objName.c_str());
         }
         else{
-             cerr << "ERROR! FAILED TO LINK SHADERS FOR OBJECT: " << objName << endl;
+             AF_ERROR("FAILED TO LINK SHADERS FOR OBJECT: %s", objName.c_str());
         }
 
     }
@@ -8897,6 +8861,17 @@ void afNoiseModel::createFromAttribs(afNoiseModelAttribs *a_attribs)
 
     m_randomNumberGenerator = default_random_engine(time(0));
     m_randomDistribution = new normal_distribution<double>(m_attribs.m_mean, m_attribs.m_std_dev);
+}
+
+double afNoiseModel::generate()
+{
+    if (m_randomDistribution){
+        return (*m_randomDistribution)(m_randomNumberGenerator) + m_attribs.m_bias;
+    }
+    else{
+        AF_ERROR("NOISE DISTRIBUTION NOT INITIALIZED");
+        return 0.0;
+    }
 }
 
 ///
@@ -8993,7 +8968,7 @@ bool afVolume::createFromAttribs(afVolumeAttributes *a_attribs)
             }
         }
         else{
-            cerr << "ERROR! FAILED TO LOAD VOLUME FROM MULTI_IMAGES PATH: " << a_attribs->m_multiImageAttribs.m_path.c_str() << "/" << a_attribs->m_multiImageAttribs.m_prefix << endl;
+            AF_ERROR("FAILED TO LOAD VOLUME FROM MULTI_IMAGES PATH: %s/%s", a_attribs->m_multiImageAttribs.m_path.c_str().c_str(), a_attribs->m_multiImageAttribs.m_prefix.c_str());
             return false;
         }
     }
@@ -9007,7 +8982,7 @@ bool afVolume::createFromAttribs(afVolumeAttributes *a_attribs)
     }
 
     if (m_voxelObject->m_colorMap->loadFromFile(a_attribs->m_colorLUTFilepath.c_str())){
-        cout << "INFO! VOLUME OBJECT \"" << m_name << "\" TRANSFER FUNCTION LOADED FROM FILE: " << a_attribs->m_colorLUTFilepath.c_str() << endl;
+        AF_INFO("VOLUME OBJECT \"%s\" TRANSFER FUNCTION LOADED FROM FILE: %s", m_name.c_str(), a_attribs->m_colorLUTFilepath.c_str().c_str());
         m_voxelObject->setUseColorMap(true);
         m_voxelObject->getShaderProgram()->setUniformi("uUseColorMap", 1);
     }
@@ -9069,7 +9044,7 @@ void afVolume::setShaderProgram(cShaderProgramPtr a_program)
         m_voxelObject->setShaderProgram(a_program);
     }
     else{
-        cerr << "ERROR! VOLUME FOR THIS VOLUME OBJECT HAS NOT BEEN INITIALIZED YET. CAN'T SET SHADER PROGRAM" << endl;
+        AF_ERROR("VOLUME FOR THIS VOLUME OBJECT HAS NOT BEEN INITIALIZED YET. CAN'T SET SHADER PROGRAM");
     }
 }
 
@@ -9373,7 +9348,7 @@ bool afContactSensor::createFromAttribs(afContactSensorAttributes *a_attribs){
     if(m_parentBody == nullptr){
         m_parentBody = m_afWorld->getRigidBody(m_parentName + getGlobalRemapIdx());
         if (m_parentBody == nullptr){
-            cerr << "ERROR! SENSOR'S "<< m_parentName + remap_idx << " NOT FOUND, IGNORING SENSOR\n";
+            AF_ERROR("SENSOR'S %s NOT FOUND, IGNORING SENSOR", (m_parentName + remap_idx).c_str());
             return 0;
         }
     }
@@ -9386,7 +9361,7 @@ bool afContactSensor::createFromAttribs(afContactSensorAttributes *a_attribs){
     m_contactSensorCallback->m_distanceThreshold = a_attribs->m_distanceThreshold;
 
     if (m_contactSensorCallback->m_distanceThreshold < 0.0){
-        cerr << "WARNING! For Sensor " << getQualifiedName() << ", contact sensor threshold set to < 0.0. Contact test may be unseccessful " << endl;
+        AF_WARN("For Sensor %s, contact sensor threshold set to < 0.0. Contact test may be unseccessful ", getQualifiedName().c_str());
     }
 
     loadPlugins(&a_attribs->m_pluginAttribs);

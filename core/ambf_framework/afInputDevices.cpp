@@ -41,6 +41,7 @@
 //==============================================================================
 
 //------------------------------------------------------------------------------
+#include "afLogger.h"
 #include "afInputDevices.h"
 #include "afConversions.h"
 
@@ -219,7 +220,7 @@ bool afPhysicalDevice::createFromAttribs(afInputDeviceAttributes *a_attribs)
 
     double _deadBand = attribs.m_deadBand;
     if (_deadBand < 0){
-        std::cerr << "WARNING! PHYSICAL DEVICE : \"" << attribs.m_hardwareName << "\" DEAD BAND MUST BE POSITIVE, IGNORING \n";
+        AF_WARN("PHYSICAL DEVICE : \"%s\" DEAD BAND MUST BE POSITIVE, IGNORING ", attribs.m_hardwareName.c_str());
     }
     else{
         m_deadBand = _deadBand;
@@ -577,8 +578,7 @@ bool afSimulatedDevice::createFromAttribs(afSimulatedDeviceAttribs *a_attribs)
     afSimulatedDeviceAttribs& attribs = *a_attribs;
 
     if (attribs.m_rootLinkDefined == false && attribs.m_sdeDefined == false){
-        std::cerr << "ERROR! PHYSICAL DEVICE BINDING REQUIRES EITHER A \"simulated multibody\" "
-                     "or a \"root link\" TO DISPLAY A PROXY IN SIMULATION \n";
+        AF_ERROR("PHYSICAL DEVICE BINDING REQUIRES EITHER A \"simulated multibody\" or a \"root link\" TO DISPLAY A PROXY IN SIMULATION ");
         return 0;
     }
 
@@ -645,15 +645,14 @@ bool afSimulatedDevice::createFromAttribs(afSimulatedDeviceAttribs *a_attribs)
             m_rootLink->setPassive(false);
             m_rootLink->setNamespace(m_rootLink->getNamespace() + "/simulated_device/");
             //            m_rootLink->loadCommunicationPlugin(m_rootLink, a_attribs);
-            std::cerr << "In file " << __FILE__ << " function " << __FUNCTION__ << " line " << __LINE__
-                      << " need to fix this" << std::endl;
+            AF_ERROR("In file %s function %s line %d need to fix this", __FILE__, __FUNCTION__, __LINE__);
         }
 
         // Initialize the default controller to be the force controller
         m_rootLink->m_activeControllerType = afControlType::FORCE;
     }
     else{
-        cerr << "ERROR! FAILED TO LOAD ROOT LINK FOR MODEL " << attribs.m_modelAttribs.m_filePath.c_str() << endl;
+        AF_ERROR("FAILED TO LOAD ROOT LINK FOR MODEL %s", attribs.m_modelAttribs.m_filePath.c_str().c_str());
         return 0;
     }
 
@@ -837,13 +836,13 @@ bool afCollateralControlManager::createFromAttribs(vector<afTeleRoboticUnitAttri
                 load_status = true;
             }
             else{
-                std::cerr << "WARNING! FAILED TO MODEL " << tuAttrib.m_sdeAttribs.m_filePath.c_str() << " FOR DEVICE: \"" << devName << "\"\n";
+                AF_WARN("FAILED TO MODEL %s FOR DEVICE: \"%s\"", tuAttrib.m_sdeAttribs.m_filePath.c_str().c_str(), devName.c_str());
                 load_status = false;
             }
         }
         else
         {
-            std::cerr << "WARNING! FAILED TO LOAD DEVICE: \"" << devName << "\"\n";
+            AF_WARN("FAILED TO LOAD DEVICE: \"%s\"", devName.c_str());
             load_status = false;
         }
 
@@ -881,7 +880,7 @@ std::vector<afCollateralControlUnit*> afCollateralControlManager::getCollateralC
             }
         }
         if (!_found_req_device){
-            std::cerr << "INFO, DEVICE GRIPPER PAIR: \"" << req_dev_name << "\" NOT FOUND" << std::endl;
+            AF_INFO("DEVICE GRIPPER PAIR: \"%s\" NOT FOUND", req_dev_name.c_str());
         }
     }
 
@@ -912,7 +911,7 @@ void afCollateralControlManager::nextMode(){
     m_btn_action_str = "";
     m_cam_btn_pressed = false;
     m_clutch_btn_pressed = false;
-    std::cout << m_mode_str << std::endl;
+    AF_INFO("%s", m_mode_str.c_str());
 }
 
 ///
@@ -925,7 +924,7 @@ void afCollateralControlManager::prevMode(){
     m_btn_action_str = "";
     m_cam_btn_pressed = false;
     m_clutch_btn_pressed = false;
-    std::cout << m_mode_str << std::endl;
+    AF_INFO("%s", m_mode_str.c_str());
 }
 
 ///

@@ -34,6 +34,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "ambf_client/SensorRosCom.h"
 
 SensorRosCom::SensorRosCom(std::string a_name, std::string a_namespace, int a_freq_min, int a_freq_max, double time_out): RosComBase(a_name, a_namespace, a_freq_min, a_freq_max, time_out){
@@ -48,13 +49,13 @@ void SensorRosCom::init(){
     m_sub = nodePtr->subscribe("/" + m_namespace + "/" + m_name + "/State", 10, &SensorRosCom::sub_cb, this);
 
     m_thread = boost::thread(boost::bind(&SensorRosCom::run_publishers, this));
-    std::cerr << "Thread Joined: " << m_name << std::endl;
+    AF_ERROR("Thread Joined: %s", m_name.c_str());
 }
 
 SensorRosCom::~SensorRosCom(){
     ros::shutdown();
     usleep(100000);
-    std::cerr << "Thread ShutDown: " << m_State.name.data << std::endl;
+    AF_ERROR("Thread ShutDown: %s", m_State.name.data.c_str());
 }
 
 void SensorRosCom::reset_cmd(){

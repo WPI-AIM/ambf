@@ -40,6 +40,13 @@
 cmake_minimum_required (VERSION 3.10)
 project (ambf_client)
 
+set (AF_LOGGER_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/include")
+file (MAKE_DIRECTORY "${AF_LOGGER_INCLUDE_DIR}")
+configure_file (
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../core/ambf_framework/afLogger.h"
+  "${AF_LOGGER_INCLUDE_DIR}/afLogger.h"
+  COPYONLY)
+
 ## Find catkin macros and libraries
 ## if COMPONENTS list like find_package(catkin REQUIRED COMPONENTS xyz)
 ## is used, also find other catkin packages
@@ -53,13 +60,13 @@ if (catkin_FOUND)
   add_definitions (-DROS1)
   catkin_python_setup ()
   catkin_package (
-    INCLUDE_DIRS include
+    INCLUDE_DIRS include "${AF_LOGGER_INCLUDE_DIR}"
     LIBRARIES ambf_client_cpp
     CATKIN_DEPENDS ambf_msgs message_runtime
     #  DEPENDS system_lib
     )
 
-  include_directories( include ${catkin_INCLUDE_DIRS})
+  include_directories( include "${AF_LOGGER_INCLUDE_DIR}" ${catkin_INCLUDE_DIRS})
 
 else ()
 

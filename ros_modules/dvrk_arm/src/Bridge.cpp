@@ -40,6 +40,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "dvrk_arm/Bridge.h"
 
 
@@ -60,11 +61,11 @@ DVRK_Bridge::DVRK_Bridge(const std::string &arm_name, int bridge_frequency): _fr
     }
 
     if(_valid_arm){
-        std::cerr<<"CONNECTING TO: " << arm_name << std::endl;
+        AF_ERROR("CONNECTING TO: %s", arm_name.c_str());
         init();
     }
     else{
-        std::cerr<<"INVALID ARM SPECIFIED: " << arm_name << std::endl;
+        AF_ERROR("INVALID ARM SPECIFIED: %s", arm_name.c_str());
     }
 }
 
@@ -291,11 +292,11 @@ bool DVRK_Bridge::shutDown(){
     loop_thread->interrupt();
 //    loop_thread.reset();
 
-    std::cerr<<"Shutdown called for: "<< arm_name <<std::endl;
+    AF_ERROR("Shutdown called for: %s", arm_name.c_str());
     return true;
 }
 
 DVRK_Bridge::~DVRK_Bridge(){
     ros::shutdown();
-    std::cerr << "CLOSING DVRK_BRIDGE" << std::endl;
+    AF_ERROR("CLOSING DVRK_BRIDGE");
 }

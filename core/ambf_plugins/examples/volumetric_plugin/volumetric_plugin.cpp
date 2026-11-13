@@ -1,3 +1,4 @@
+#include "afLogger.h"
 #include "volumetric_drilling.h"
 
 cVoxelObject* g_volObject;
@@ -45,7 +46,7 @@ int afVolmetricDrillingPlugin::init(int argc, char **argv, const afWorldPtr a_af
 #endif
     }
     if (filesloaded == 0) {
-        cout << "Error - Failed to load volume data planeXXXX.png." << endl;
+        AF_INFO("Error - Failed to load volume data planeXXXX.png.");
         close();
         return -1;
     }
@@ -88,7 +89,7 @@ int afVolmetricDrillingPlugin::init(int argc, char **argv, const afWorldPtr a_af
     }
     if (!fileLoaded)
     {
-        cout << "Error - Failed to load colormap." << endl;
+        AF_INFO("Error - Failed to load colormap.");
         close();
         return -1;
     }

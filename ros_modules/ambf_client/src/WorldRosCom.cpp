@@ -34,6 +34,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "ambf_client/WorldRosCom.h"
 
 ///
@@ -93,7 +94,7 @@ void WorldRosCom::init(){
 
 
     m_thread = boost::thread(boost::bind(&WorldRosCom::run_publishers, this));
-    std::cerr << "Thread Joined: " << m_name << std::endl;
+    AF_ERROR("Thread Joined: %s", m_name.c_str());
 }
 
 
@@ -103,7 +104,7 @@ void WorldRosCom::init(){
 WorldRosCom::~WorldRosCom(){
     ros::shutdown();
     usleep(100000);
-    std::cerr << "Thread Shutdown: " << m_name << std::endl;
+    AF_ERROR("Thread Shutdown: %s", m_name.c_str());
 }
 
 

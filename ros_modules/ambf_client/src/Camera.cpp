@@ -34,6 +34,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "ambf_client/Camera.h"
 namespace ambf_client{
 
@@ -105,12 +106,8 @@ void Camera::update_params_from_server(){
         pt_enum = ProjectionType::ORTHOGRAPHIC;
     }
     else{
-        std::cerr << "ERROR! FOR CAMERA \"" << m_name << "\" PROJECTION TYPE \"" << pt << "\" NOT UNDERSTOOD\n";
-        std::cerr << "VALID TYPES ARE: \n" <<
-                     projection_type_enum_to_str(ProjectionType::PERSPECTIVE) <<
-                     "\n" <<
-                     projection_type_enum_to_str(ProjectionType::ORTHOGRAPHIC) <<
-                     "\n";
+        AF_ERROR("FOR CAMERA \"%s\" PROJECTION TYPE \"%s\" NOT UNDERSTOOD", m_name.c_str(), pt.c_str());
+        AF_ERROR("VALID TYPES ARE: \n%s\n%s", projection_type_enum_to_str(ProjectionType::PERSPECTIVE).c_str(), projection_type_enum_to_str(ProjectionType::ORTHOGRAPHIC).c_str());
     }
 
 
@@ -121,12 +118,8 @@ void Camera::update_params_from_server(){
         vm_enum = ViewMode::STEREO;
     }
     else{
-        std::cerr << "ERROR! FOR CAMERA \"" << m_name << "\" VIEW MODE \"" << vm << "\" NOT UNDERSTOOD\n";
-        std::cerr << "VALID MODES ARE: \n" <<
-                     view_mode_enum_to_str(ViewMode::MONO) <<
-                     "\n" <<
-                     view_mode_enum_to_str(ViewMode::STEREO) <<
-                     "\n";
+        AF_ERROR("FOR CAMERA \"%s\" VIEW MODE \"%s\" NOT UNDERSTOOD", m_name.c_str(), vm.c_str());
+        AF_ERROR("VALID MODES ARE: \n%s\n%s", view_mode_enum_to_str(ViewMode::MONO).c_str(), view_mode_enum_to_str(ViewMode::STEREO).c_str());
     }
 
     if (np != m_near_plane ||
@@ -139,7 +132,7 @@ void Camera::update_params_from_server(){
             vm_enum != m_view_mode ||
             pn.compare(m_State.parent_name.data) !=0){
         m_paramsChanged = true;
-        std::cerr << "INFO! PARAMS CHANGED FOR \"" << m_name << "\"\n";
+        AF_INFO("PARAMS CHANGED FOR \"%s\"", m_name.c_str());
     }
 
     // Finally update the local copies of the params

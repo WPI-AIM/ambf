@@ -39,3 +39,6 @@
 
 add_subdirectory(adf_loader)
 add_subdirectory(math)
+add_executable(logger_test test_logger.cpp)
+add_executable(logger_source_test test_logger.cpp)
+target_compile_definitions(logger_source_test PRIVATE AF_LOG_INCLUDE_SOURCE=1)

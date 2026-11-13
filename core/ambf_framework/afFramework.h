@@ -1868,15 +1868,7 @@ struct afNoiseModel{
 
     void createFromAttribs(afNoiseModelAttribs* a_attribs);
 
-    double generate(){
-        if (m_randomDistribution){
-            return (*m_randomDistribution)(m_randomNumberGenerator) + m_attribs.m_bias;
-        }
-        else{
-            cerr << "ERROR! NOISE DISTRIBUTION NOT INITIALIZED" << endl;
-            return 0.0;
-        }
-    }
+    double generate();
 
     bool isEnabled(){
         return m_attribs.m_enable;

@@ -43,6 +43,7 @@
 
 
 
+#include "afLogger.h"
 #include <afMath.h>
 #include <iostream>
 
@@ -55,12 +56,12 @@ int main(){
     double p = -1.5;
     double y = 2.2;
 
-    printf("Input RPY: [%f, %f, %f] \n", r, p, y);
+    AF_INFO("Input RPY: [%f, %f, %f] \n", r, p, y);
     mat.setRPY(r, p, y);
 
     mat.getRPY(r, p, y);
 
-    printf("Output RPY: [%f, %f, %f] \n", r, p, y);
+    AF_INFO("Output RPY: [%f, %f, %f] \n", r, p, y);
 
 
 
@@ -75,13 +76,13 @@ int main(){
 
     afTransform T3 = T1 * T2;
 
-    printf("T3 is: ");
+    AF_INFO("T3 is: ");
 
     T3.print();
 
     afTransform T4 = T3 * T3.getInverse();
 
-    printf("T4 is: ");
+    AF_INFO("T4 is: ");
 
     T4.print();
 

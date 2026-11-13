@@ -37,6 +37,7 @@
 #ifndef CMDWATCHDOG_H
 #define CMDWATCHDOG_H
 
+#include "afLogger.h"
 #include <ros/rate.h>
 
 class CmdWatchDog{
@@ -61,7 +62,7 @@ public:
     void consolePrint(std::string class_name){
         if(m_initialized){
             m_initialized = false;
-            std::cerr << "WatchDog expired, Resetting \"" << class_name << "\" command" << std::endl;
+            AF_ERROR("WatchDog expired, Resetting \"%s\" command", class_name.c_str());
         }
     }
     boost::shared_ptr<ros::Rate> m_ratePtr;

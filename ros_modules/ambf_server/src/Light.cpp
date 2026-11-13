@@ -40,6 +40,7 @@
 */
 //==============================================================================
 
+#include "afLogger.h"
 #include "ambf_server/Light.h"
 namespace ambf_comm{
 
@@ -128,21 +129,15 @@ void Light::update_params_from_server(){
         lt_enum = LightType::DIRECTIONAL;
     }
     else{
-        std::cerr << "ERROR! FOR LIGHT \"" << m_name << "\" LIGHT TYPE \"" << lt << "\" NOT UNDERSTOOD\n";
-        std::cerr << "VALID TYPES ARE: \n" <<
-                     light_type_enum_to_str(LightType::SPOT) <<
-                     "\n" <<
-                     light_type_enum_to_str(LightType::POINT) <<
-                     "\n" <<
-                     light_type_enum_to_str(LightType::DIRECTIONAL) <<
-                     "\n";
+        AF_ERROR("FOR LIGHT \"%s\" LIGHT TYPE \"%s\" NOT UNDERSTOOD", m_name.c_str(), lt.c_str());
+        AF_ERROR("VALID TYPES ARE: \n%s\n%s\n%s", light_type_enum_to_str(LightType::SPOT).c_str(), light_type_enum_to_str(LightType::POINT).c_str(), light_type_enum_to_str(LightType::DIRECTIONAL).c_str());
     }
 
     if (ca != m_cuttoff_angle ||
             lt_enum != m_light_type ||
             pn.compare(m_State.parent_name.data) !=0){
         m_paramsChanged = true;
-        std::cerr << "INFO! PARAMS CHANGED FOR \"" << m_name << "\"\n";
+        AF_INFO("PARAMS CHANGED FOR \"%s\"", m_name.c_str());
     }
 
 
