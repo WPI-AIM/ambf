@@ -89,6 +89,18 @@ static bool afMeshHasCollisionGeometry(const cMesh* mesh, afCollisionMeshShapeTy
     }
 }
 
+static btTransform afScaledTransformOrigin(btTransform transform, double scale)
+{
+    transform.setOrigin(transform.getOrigin() * scale);
+    return transform;
+}
+
+static afTransform afScaledTransformOrigin(afTransform transform, double scale)
+{
+    transform.setPosition(transform.getPosition() * scale);
+    return transform;
+}
+
 //------------------------------------------------------------------------------
 
 //------------------------------------------------------------------------------
@@ -1802,7 +1814,7 @@ bool afConstraintActuator::createFromAttribs(afConstraintActuatorAttributes *a_a
     setPassive(a_attribs->m_communicationAttribs.m_passive);
 
     setVisibleFlag(a_attribs->m_visible);
-    m_visibleSize = a_attribs->m_visibleSize;
+    m_visibleSize = a_attribs->m_visibleSize * a_attribs->m_kinematicAttribs.m_scale;
 
     // First search in the local space.
     m_parentBody = m_modelPtr->getRigidBody(m_parentName, true);
@@ -2617,7 +2629,9 @@ bool afRigidBody::createFromAttribs(afRigidBodyAttributes *a_attribs)
 
     // Set this now, but if we require the inertial offset to be estimated AND a collision
     // shape is a MESH, then estimate it to override this.
-    btTransform inertialOffset = to_btTransform(a_attribs->m_inertialAttribs.m_inertialOffset);
+    afTransform scaledInertialOffset = afScaledTransformOrigin(
+            a_attribs->m_inertialAttribs.m_inertialOffset, m_scale);
+    btTransform inertialOffset = to_btTransform(scaledInertialOffset);
     setInertialOffsetTransform(inertialOffset);
 
     if (m_collisionGeometryType == afGeometryType::MESH){
@@ -2634,7 +2648,7 @@ bool afRigidBody::createFromAttribs(afRigidBodyAttributes *a_attribs)
 
             m_bulletCollisionShape = afShapeUtils::createCollisionShape(m_collisionMesh,
                                                                         a_attribs->m_collisionAttribs.m_margin,
-                                                                        a_attribs->m_inertialAttribs.m_inertialOffset,
+                                                                        scaledInertialOffset,
                                                                         a_attribs->m_collisionAttribs.m_meshShapeType);
         }
         else{
@@ -3008,7 +3022,8 @@ bool afSoftBody::createFromAttribs(afSoftBodyAttributes *a_attribs)
 
     m_scale = a_attribs->m_kinematicAttribs.m_scale;
 
-    btTransform iOff = to_btTransform(a_attribs->m_inertialAttribs.m_inertialOffset);
+    btTransform iOff = to_btTransform(afScaledTransformOrigin(
+            a_attribs->m_inertialAttribs.m_inertialOffset, m_scale));
     setInertialOffsetTransform(iOff);
 
     m_visualMesh = new cMultiMesh();
@@ -3139,7 +3154,12 @@ bool afSoftBody::createFromAttribs(afSoftBodyAttributes *a_attribs)
             }
         }
 
-        addAnchors(anchorBody, a_attribs->m_anchors[i].m_nodesWithOffsets);
+        vector<pair<uint, afVector3d>> scaledNodesWithOffsets =
+                a_attribs->m_anchors[i].m_nodesWithOffsets;
+        for (auto& nodeWithOffset : scaledNodesWithOffsets){
+            nodeWithOffset.second *= m_scale;
+        }
+        addAnchors(anchorBody, scaledNodesWithOffsets);
 
         addAnchors(anchorBody, a_attribs->m_anchors[i].m_nodes);
     }
@@ -4222,7 +4242,8 @@ bool afRayTracerSensor::createFromAttribs(afRayTracerSensorAttributes *a_attribs
     m_parentName = a_attribs->m_hierarchyAttribs.m_parentName;
     m_localTransform << a_attribs->m_kinematicAttribs.m_location;
 
-    m_range = a_attribs->m_range;
+    const double scale = a_attribs->m_kinematicAttribs.m_scale;
+    m_range = a_attribs->m_range * scale;
 
     if (m_range < 0.0){
         AF_ERROR("SENSOR RANGE CANNOT BE NEGATIVE");
@@ -4234,7 +4255,7 @@ bool afRayTracerSensor::createFromAttribs(afRayTracerSensorAttributes *a_attribs
     setPassive(a_attribs->m_communicationAttribs.m_passive);
 
     setVisibleFlag(a_attribs->m_visible);
-    m_visibilitySphereRadius = a_attribs->m_visibleSize;
+    m_visibilitySphereRadius = a_attribs->m_visibleSize * scale;
 
     // First search in the local space.
     m_parentBody = m_modelPtr->getRigidBody(m_parentName, true);
@@ -4258,12 +4279,18 @@ bool afRayTracerSensor::createFromAttribs(afRayTracerSensorAttributes *a_attribs
     case afSensactorSpecificationType::PARAMETRIC:{
         m_count = a_attribs->m_raysAttribs.size();
         m_raysAttribs = a_attribs->m_raysAttribs;
+        for (afRayAttributes& ray : m_raysAttribs){
+            ray.m_range *= scale;
+            ray.m_rayFromLocal *= scale;
+            ray.m_rayToLocal *= scale;
+        }
         m_rayTracerResults.resize(m_count);
         break;
     }
     case afSensactorSpecificationType::MESH:{
         cMultiMesh* contourMesh = new cMultiMesh();
         if (contourMesh->loadFromFile(a_attribs->m_contourMeshFilepath.c_str())){
+            contourMesh->scale(scale);
             m_raysAttribs = afShapeUtils::createRayAttribs(contourMesh, m_range);
             delete contourMesh;
             result = true;
@@ -4471,7 +4498,8 @@ bool afResistanceSensor::createFromAttribs(afResistanceSensorAttributes *a_attri
 
         m_useVariableCoeff = a_attribs->m_useVariableCoeff;
 
-        m_contactArea = a_attribs->m_contactArea;
+        m_contactArea = a_attribs->m_contactArea *
+                a_attribs->m_kinematicAttribs.m_scale;
         m_contactNormalStiffness = a_attribs->m_contactNormalStiffness;
 
         m_contactNormalDamping = a_attribs->m_contactNormalDamping;
@@ -9358,7 +9386,8 @@ bool afContactSensor::createFromAttribs(afContactSensorAttributes *a_attribs){
 
     m_contactSensorCallback = new afContactSensorCallback(m_parentBody);
 
-    m_contactSensorCallback->m_distanceThreshold = a_attribs->m_distanceThreshold;
+    m_contactSensorCallback->m_distanceThreshold =
+            a_attribs->m_distanceThreshold * a_attribs->m_kinematicAttribs.m_scale;
 
     if (m_contactSensorCallback->m_distanceThreshold < 0.0){
         AF_WARN("For Sensor %s, contact sensor threshold set to < 0.0. Contact test may be unseccessful ", getQualifiedName().c_str());
