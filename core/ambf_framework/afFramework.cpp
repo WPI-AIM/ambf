@@ -42,7 +42,10 @@
 
 //------------------------------------------------------------------------------
 #include "afLogger.h"
+#include <algorithm>
 #include <chrono>
+#include <set>
+#include <utility>
 #include "afFramework.h"
 #include "afConversions.h"
 #include "afShaders.h"
@@ -3370,17 +3373,9 @@ bool afSoftBody::createLinksFromLines(btSoftBody *a_softBody, std::vector< std::
 /// \return
 ///
 btSoftBody* afSoftBody::createFromMesh(btSoftBodyWorldInfo* worldInfo, cMesh *a_mesh, bool randomizeConstraints){
-    unsigned int maxidx = 0;
-    int i, j, ni;
-
-    for (i = 0, ni = a_mesh->getNumTriangles() * 3; i < ni; ++i)
-    {
-        maxidx = btMax(a_mesh->m_triangles->m_indices[i], maxidx);
-    }
-    ++maxidx;
-    btAlignedObjectArray<bool> chks;
+    int i, ni;
+    std::set<std::pair<unsigned int, unsigned int>> edges;
     btAlignedObjectArray<btVector3> vtx;
-    chks.resize(maxidx * maxidx, false);
     vtx.resize(a_mesh->getNumVertices());
     for (i = 0; i < a_mesh->getNumVertices(); i++)
     {
@@ -3390,17 +3385,13 @@ btSoftBody* afSoftBody::createFromMesh(btSoftBodyWorldInfo* worldInfo, cMesh *a_
     for (i = 0, ni = a_mesh->getNumTriangles() * 3; i < ni; i += 3)
     {
         const unsigned int idx[] = {a_mesh->m_triangles->m_indices[i], a_mesh->m_triangles->m_indices[i + 1], a_mesh->m_triangles->m_indices[i + 2]};
-    #define IDX(_x_, _y_) ((_y_)*maxidx + (_x_))
         for (int j = 2, k = 0; k < 3; j = k++)
         {
-            if (!chks[IDX(idx[j], idx[k])])
+            if (edges.insert(std::minmax(idx[j], idx[k])).second)
             {
-                chks[IDX(idx[j], idx[k])] = true;
-                chks[IDX(idx[k], idx[j])] = true;
                 psb->appendLink(idx[j], idx[k]);
             }
         }
-    #undef IDX
         psb->appendFace(idx[0], idx[1], idx[2]);
     }
 
