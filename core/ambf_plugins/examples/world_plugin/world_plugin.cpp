@@ -4,19 +4,22 @@
 using namespace ambf;
 
 class afTestWorldPlugin: public afWorldPlugin{
-    virtual int init(const afWorldPtr a_afWorld, const afWorldAttribsPtr a_worldAttribs){return 1;}
-    virtual void graphicsUpdate(){}
-    virtual void physicsUpdate(const afWorldPtr a_afWorld){
+    int init(const afWorldPtr a_afWorld, const afWorldAttribsPtr a_worldAttribs) override{
+        m_worldPtr = a_afWorld;
+        a_attribs = a_worldAttribs;
+        return SUCCESS;
+    }
+    void graphicsUpdate() override{}
+    void physicsUpdate(double) override{
         AF_INFO("UPDATE FROM PLUGIN CALLED");
-        AF_INFO("Number of objects %zu", a_afWorld->getRigidBodyMap()->size());
-//        std::cerr << "Number of objects " << a_afWorld->getAFRigidBodies().size() << std::endl;
+        AF_INFO("Number of objects %zu", m_worldPtr->getRigidBodyMap()->size());
 
-        for (afBaseObjectMap::iterator i = a_afWorld->getRigidBodyMap()->begin() ; i != a_afWorld->getRigidBodyMap()->end() ; ++i){
+        for (afBaseObjectMap::iterator i = m_worldPtr->getRigidBodyMap()->begin() ; i != m_worldPtr->getRigidBodyMap()->end() ; ++i){
             AF_INFO(": %s", i->second->getQualifiedName().c_str());
         }
     }
-    virtual void reset(){}
-    virtual bool close(){return 0;}
+    void reset() override{}
+    bool close() override{return 0;}
 };
 
 

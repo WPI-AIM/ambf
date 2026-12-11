@@ -1,21 +1,23 @@
 #include "afLogger.h"
 #include <afFramework.h>
 
-using namespace std;
 using namespace ambf;
 
 class afTestSimulatorPlugin: public afSimulatorPlugin{
-    virtual int init(int argc, char** argv){return 1;}
-    virtual void keyboardUpdate(GLFWwindow* a_window, int a_key, int a_scancode, int a_action, int a_mods){
-        AF_INFO("KEYBOARD INPUT RECEIVED FOR SIMULATION PLUGIN%s", a_key.c_str());
+    int init(int, char**, const afWorldPtr a_afWorld) override{
+        m_worldPtr = a_afWorld;
+        return SUCCESS;
     }
-    virtual void mouseBtnsUpdate(GLFWwindow* a_window, int a_button, int a_action, int a_modes){}
-    virtual void mousePosUpdate(GLFWwindow* a_window, double x_pos, double y_pos){}
-    virtual void mouseScrollUpdate(GLFWwindow* a_window, double x_pos, double y_pos){}
-    virtual void graphicsUpdate(const afWorldPtr a_afWorld){}
-    virtual void physicsUpdate(const afWorldPtr a_afWorld){}
-    virtual void reset(){}
-    virtual bool close(){return 0;}
+    void keyboardUpdate(GLFWwindow*, int a_key, int, int, int) override{
+        AF_INFO("KEYBOARD INPUT RECEIVED FOR SIMULATION PLUGIN: %d", a_key);
+    }
+    void mouseBtnsUpdate(GLFWwindow*, int, int, int) override{}
+    void mousePosUpdate(GLFWwindow*, double, double) override{}
+    void mouseScrollUpdate(GLFWwindow*, double, double) override{}
+    void graphicsUpdate() override{}
+    void physicsUpdate(double) override{}
+    void reset() override{}
+    bool close() override{return 0;}
 };
 
 

@@ -1,5 +1,5 @@
 #include "afLogger.h"
-#include "volumetric_drilling.h"
+#include "volumetric_plugin.h"
 
 cVoxelObject* g_volObject;
 cImagePtr g_colorLUT;
@@ -84,7 +84,7 @@ int afVolmetricDrillingPlugin::init(int argc, char **argv, const afWorldPtr a_af
     bool fileLoaded = g_colorLUT->loadFromFile(g_basePath + "/resources/volumes/colormap_bone.png");
     if (!fileLoaded) {
 #if defined(_MSVC)
-        fileLoaded = boneLUT->loadFromFile("../../../drilling_simulator/resources/volumes/heart/colormap_bone.png");
+        fileLoaded = g_colorLUT->loadFromFile("../../../drilling_simulator/resources/volumes/heart/colormap_bone.png");
 #endif
     }
     if (!fileLoaded)
@@ -112,6 +112,10 @@ void afVolmetricDrillingPlugin::keyboardUpdate(GLFWwindow *a_window, int a_key, 
 }
 
 void afVolmetricDrillingPlugin::mouseBtnsUpdate(GLFWwindow *a_window, int a_button, int a_action, int a_modes){
+
+}
+
+void afVolmetricDrillingPlugin::mousePosUpdate(GLFWwindow *a_window, double x_pos, double y_pos){
 
 }
 

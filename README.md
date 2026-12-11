@@ -18,6 +18,8 @@ external tools that include an extended version of CHAI-3D (developed alongside 
 ### 2. [Wiki](https://github.com/WPI-AIM/ambf/wiki):
 Please refer to the [Wiki](https://github.com/WPI-AIM/ambf/wiki) for usages, examples, and concepts.
 
+For C++ plugin development, see the [plugin creation guide](core/ambf_plugins/AI_PLUGIN_CREATION_GUIDE.md).
+
 [![AMBF Simulator](https://img.youtube.com/vi/9REJVK1mwEU/maxresdefault.jpg)](https://www.youtube.com/watch?v=9REJVK1mwEU&t=0s)
 
 
